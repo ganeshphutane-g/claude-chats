@@ -1,0 +1,5 @@
+frames/
+seg/
+caps/*.png
+audio/sfx/*.wav
+!audio/sfx/sfx_bed.wav

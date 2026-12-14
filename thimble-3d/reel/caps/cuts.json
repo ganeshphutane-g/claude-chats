@@ -1,0 +1,174 @@
+{
+ "cuts": [
+  {
+   "i": 0,
+   "a": 0.64,
+   "b": 1.8,
+   "text": "I left AI alone"
+  },
+  {
+   "i": 1,
+   "a": 1.8,
+   "b": 2.6,
+   "text": "with my brand"
+  },
+  {
+   "i": 2,
+   "a": 2.6,
+   "b": 4.05,
+   "text": "for ten minutes."
+  },
+  {
+   "i": 3,
+   "a": 4.64,
+   "b": 5.16,
+   "text": "It gave me"
+  },
+  {
+   "i": 4,
+   "a": 5.16,
+   "b": 6.37,
+   "text": "a new eye."
+  },
+  {
+   "i": 5,
+   "a": 6.88,
+   "b": 7.72,
+   "text": "Then it tied"
+  },
+  {
+   "i": 6,
+   "a": 7.72,
+   "b": 9.29,
+   "text": "a thread to my head."
+  },
+  {
+   "i": 7,
+   "a": 9.36,
+   "b": 11.36,
+   "text": "Blue thread: AI."
+  },
+  {
+   "i": 8,
+   "a": 11.36,
+   "b": 13.2,
+   "text": "Red thread: human."
+  },
+  {
+   "i": 9,
+   "a": 13.2,
+   "b": 13.84,
+   "text": "Everyone thinks"
+  },
+  {
+   "i": 10,
+   "a": 13.84,
+   "b": 15.44,
+   "text": "the blue one is sewing."
+  },
+  {
+   "i": 11,
+   "a": 15.44,
+   "b": 16.24,
+   "text": "It's not."
+  },
+  {
+   "i": 12,
+   "a": 16.24,
+   "b": 16.96,
+   "text": "It only shows"
+  },
+  {
+   "i": 13,
+   "a": 16.96,
+   "b": 18.48,
+   "text": "where the next stitch goes."
+  },
+  {
+   "i": 14,
+   "a": 18.48,
+   "b": 19.28,
+   "text": "The hand still"
+  },
+  {
+   "i": 15,
+   "a": 19.28,
+   "b": 20.73,
+   "text": "has to pull the needle."
+  },
+  {
+   "i": 16,
+   "a": 20.832,
+   "b": 21.2,
+   "text": "That's what"
+  },
+  {
+   "i": 17,
+   "a": 21.2,
+   "b": 22.72,
+   "text": "handmade with AI"
+  },
+  {
+   "i": 18,
+   "a": 22.72,
+   "b": 24.25,
+   "text": "actually means."
+  },
+  {
+   "i": 19,
+   "a": 24.373,
+   "b": 24.96,
+   "text": "Want a character"
+  },
+  {
+   "i": 20,
+   "a": 24.96,
+   "b": 26.44,
+   "text": "like me for your brand?"
+  },
+  {
+   "i": 21,
+   "a": 26.44,
+   "b": 27.68,
+   "text": "Follow, comment THREAD,"
+  },
+  {
+   "i": 22,
+   "a": 27.68,
+   "b": 28.28,
+   "text": "and I'll send you"
+  },
+  {
+   "i": 23,
+   "a": 28.28,
+   "b": 29.52,
+   "text": "the exact guide."
+  },
+  {
+   "i": 24,
+   "a": 29.52,
+   "b": 30,
+   "text": "And share this"
+  },
+  {
+   "i": 25,
+   "a": 30,
+   "b": 30.64,
+   "text": "with someone who"
+  },
+  {
+   "i": 26,
+   "a": 30.64,
+   "b": 32.57,
+   "text": "thinks AI does it all."
+  }
+ ],
+ "cta": [
+  24.4,
+  34.5
+ ],
+ "end": [
+  32.2,
+  34.5
+ ]
+}

@@ -31,6 +31,7 @@ const SHOTS = {
   close:  { w: 1080, h: 1920, fov: 26, pos: [0.45, 1.0, 2.7], look: [0, 0.97, 0], focus: 2.6, ap: 0.0022 },
   wide:   { w: 1920, h: 1080, fov: 46, pos: [0, 1.7, 10.5], look: [0, 3.4, -6], focus: 10.5, ap: 0.0006 },
   shadow: { w: 1920, h: 1080, fov: 44, pos: [-1.2, 4.2, 8.6], look: [-1.0, 0.1, 0.6], focus: 9.0, ap: 0.0003, hand: true },
+  reel:   { w: 1080, h: 1920, fov: 38, pos: [0, 0.5, 4.8], look: [0, 1.15, 0], focus: 4.8, ap: 0.0013, hand: true },
   sheet:  { w: 1920, h: 1080, fov: 30, pos: [0, 0.9, 6.4], look: [0, 0.78, 0], focus: 6.4, ap: 0.0002, clean: true },
 };
 const shot = SHOTS[new URLSearchParams(location.search).get('shot') || 'hero'];
@@ -208,6 +209,7 @@ function makeThimble(poseName) {
   const nose = mesh(lump(new THREE.SphereGeometry(0.05, 24, 18), 0.05, 12), felt(0xcfa874), 0, -0.035, 0.352); nose.scale.set(1, 0.85, 1.1); head.add(nose);
   // eyes: left = ordinary sewn horn button (human), right = glowing lens button (AI)
   const hornM = new THREE.MeshStandardMaterial({ color: 0x120d0a, roughness: 0.22, metalness: 0.1 });
+  const lids = [], brows = [];
   for (const s of [-1, 1]) {
     const p = P(s * 0.135, 0.965); const eye = new THREE.Group(); eye.position.set(p.x, p.y, p.z); eye.lookAt(p.x * 3, p.y * 3 + 0.4, p.z * 3);
     if (s < 0) {
@@ -226,16 +228,37 @@ function makeThimble(poseName) {
     }
     head.add(eye);
     // heavy felt eyelid for the deadpan stare
-    const lid = mesh(lump(new THREE.SphereGeometry(0.088, 24, 16), 0.04, 10), cream, p.x, p.y + 0.052, p.z + 0.012); lid.scale.set(1.05, 0.46, 0.5); lid.lookAt(p.x * 3, (p.y + 0.052) * 3 + 0.4, p.z * 3); lid.rotateZ(s * 0.02); head.add(lid);
+    const lid = mesh(lump(new THREE.SphereGeometry(0.088, 24, 16), 0.04, 10), cream, p.x, p.y + 0.052, p.z + 0.012); lid.scale.set(1.05, 0.46, 0.5); lid.lookAt(p.x * 3, (p.y + 0.052) * 3 + 0.4, p.z * 3); lid.rotateZ(s * 0.02); head.add(lid); lids.push({ m: lid, y0: lid.position.y, sy0: 0.46 });
     const brow = [V(p.x - s * 0.002 - 0.05, p.y + 0.115 - (s * 0.012), p.z + 0.012), V(p.x, p.y + 0.12, p.z + 0.016), V(p.x + 0.055, p.y + 0.11 + (s * 0.012), p.z + 0.008)];
     brow.forEach(v => { const q = v.clone().sub(V(0, 0, 0)); v.z = onHead(v.x, v.y + HC.y).z + 0.003; });
-    stitches(head, new THREE.CatmullRomCurve3(brow.map(v => v.clone())), 0x2a1a0e, 0.026, 0.0045);
+    const bg = new THREE.Group(); head.add(bg); brows.push(bg);
+    stitches(bg, new THREE.CatmullRomCurve3(brow.map(v => v.clone())), 0x2a1a0e, 0.026, 0.0045);
   }
-  // stitched mouth (thread tube + end hatches)
-  { const pts = [[-0.085, -0.162], [-0.04, -0.154], [0.04, -0.154], [0.088, -0.162]].map(([x, y]) => { const v = P(x, y + HC.y); v.z += 0.004; return v; });
-    const mc = new THREE.CatmullRomCurve3(pts);
-    stitches(head, mc, 0x2a1a0e, 0.026, 0.0062);
-    for (const p of [pts[0], pts[3]]) { const h = mesh(new THREE.CapsuleGeometry(0.0045, 0.03, 2, 6), threadMat(0x2a1a0e), p.x, p.y, p.z, false, false); head.add(h); } }
+  // stitched mouth: upper lip is the original running stitch; opening it drops a lower lip and shows a dark felt cavity
+  const mouthG = new THREE.Group(); head.add(mouthG);
+  const MX = [-0.085, -0.04, 0.0, 0.04, 0.088], MY = [-0.162, -0.154, -0.152, -0.154, -0.162];
+  const cavMat = new THREE.MeshStandardMaterial({ color: 0x1b0d08, roughness: 1, side: THREE.DoubleSide });
+  function setMouth(o) {
+    while (mouthG.children.length) { const c = mouthG.children.pop(); if (c.geometry) c.geometry.dispose(); }
+    const surf = (x, y, dz) => { const v = P(x, y + HC.y); v.z += dz; return v; };
+    const upper2 = new THREE.CatmullRomCurve3(MX.map((x, i) => V(x, MY[i], 0)));
+    const ptsU = MX.map((x, i) => surf(x, MY[i], 0.004));
+    stitches(mouthG, new THREE.CatmullRomCurve3(ptsU), 0x2a1a0e, 0.026, 0.0062);
+    for (const p of [ptsU[0], ptsU[4]]) mouthG.add(mesh(new THREE.CapsuleGeometry(0.0045, 0.03, 2, 6), threadMat(0x2a1a0e), p.x, p.y, p.z, false, false));
+    if (o < 0.04) return;
+    const HW = 0.062, yU = (x) => -0.152 - 1.4 * x * x, yL = (x) => yU(x) - o * 0.05 * Math.pow(Math.max(0, 1 - (x / HW) ** 2), 0.6);
+    const N = 30, R = 4, pos = [], idx = [];
+    for (let r = 0; r <= R; r++) for (let i = 0; i <= N; i++) {
+      const x = -HW + 2 * HW * i / N, k = r / R, v = surf(x, yU(x) + (yL(x) - yU(x)) * k, 0.009);
+      pos.push(v.x, v.y, v.z);
+    }
+    for (let r = 0; r < R; r++) for (let i = 0; i < N; i++) { const a = r * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setIndex(idx); gm.computeVertexNormals();
+    const cav = new THREE.Mesh(gm, cavMat); cav.receiveShadow = false; mouthG.add(cav);
+    const lp = []; for (let i = 0; i <= 12; i++) { const x = -HW + 2 * HW * i / 12; lp.push(surf(x, yL(x), 0.011)); }
+    stitches(mouthG, new THREE.CatmullRomCurve3(lp), 0x2a1a0e, 0.022, 0.006);
+  }
+  setMouth(0);
   // side seam (running stitches), viewer's right
   { const phi = 1.08, pts = []; for (let lat = -0.85; lat <= 1.2; lat += 0.08) pts.push(V(Math.cos(lat) * Math.sin(phi), Math.sin(lat) * 0.96, Math.cos(lat) * Math.cos(phi)).multiplyScalar(HR * 1.012));
     stitches(head, new THREE.CatmullRomCurve3(pts), BRAND.human, 0.034, 0.0058);
@@ -274,7 +297,7 @@ function makeThimble(poseName) {
   const POSE = { idle: { a: [0.07, -0.07], hy: 0, tilt: 0.04 }, sheet: { a: [0.5, -0.5], hy: 0, tilt: 0 } }[poseName] || { a: [0.07, -0.07], hy: 0, tilt: 0 };
   arms[0].rotation.z = -POSE.a[0] * -1 * -1; arms[0].rotation.z = POSE.a[0]; arms[1].rotation.z = POSE.a[1];
   head.rotation.z = POSE.tilt; head.rotation.y = POSE.hy;
-  g.userData = { head, arms };
+  g.userData = { head, arms, lids, brows, setMouth };
   g.traverse(o => { if ((o.isMesh || o.isInstancedMesh) && !o.userData.shell) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
@@ -395,9 +418,11 @@ const needle = new THREE.Group(); needle.position.set(2.9, -0.4, -15); needle.ro
 needle.updateMatrixWorld(true);
 
 // threads laid across the table
+let blueMat = null;
 { const t = (a) => new THREE.CatmullRomCurve3(a);
   const blue = t([V(-1.8, 1.4, -14.6), V(-1.6, 0.3, -13.0), V(-1.5, 0.05, -10.0), V(-1.2, 0.05, -6.5), V(-0.8, 0.14, -3.6), V(-0.4, 0.2, -1.8), V(-0.13, 0.75, -0.55), V(0, 0.98, -0.37)]);
-  world.add(mesh(new THREE.TubeGeometry(blue, 200, 0.034, 8), new THREE.MeshStandardMaterial({ color: BRAND.ai, emissive: BRAND.ai, emissiveIntensity: 2.6, roughness: 0.6 }), 0, 0.0, 0, false, false));
+  blueMat = new THREE.MeshStandardMaterial({ color: BRAND.ai, emissive: BRAND.ai, emissiveIntensity: 2.6, roughness: 0.6 });
+  world.add(mesh(new THREE.TubeGeometry(blue, 200, 0.034, 8), blueMat, 0, 0.0, 0, false, false));
   const eyeW = needle.localToWorld(V(0, 13.2, 0));
   const red = t([eyeW.clone().add(V(0.0, 0.0, 0.05)), V(eyeW.x - 0.4, 9, -14.6), V(2.6, 4.5, -12.5), V(2.2, 1.2, -9.5), V(1.7, 0.14, -6.0), V(1.1, 0.14, -3.0), V(0.55, 0.14, -1.3), V(0.32, 0.14, -0.6)]);
   world.add(mesh(new THREE.TubeGeometry(red, 200, 0.05, 8), threadMat(BRAND.human, 0.5), 0, 0, 0, false, false)); }
@@ -414,19 +439,27 @@ const L = V(9, 11.5, -15.5), AIM = V(0, 0.6, 0);
   lamp.add(mesh(new THREE.TubeGeometry(arm, 30, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0x1b1b22, metalness: 0.8, roughness: 0.4 }), 0, 0, 0, false, false)); }
 
 // ------------------------------------------------------------ the maker's hand (casts shadow only, never seen)
-let handGroup = null;
+let handGroup = null, handInner = null, handOn = false;
+const handState = { x: -2.3, z: 2.3, k: 0.5, spin: 0, scale: 1.0 };
+function placeHand() {
+  const Pc = V(handState.x, 0, handState.z), H = L.clone().lerp(Pc, handState.k);
+  handGroup.position.copy(H);
+  const z = L.clone().sub(H).normalize(), x = V(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);   // z: toward lamp (palm faces it); y: the in-plane axis the floor shadow stretches along
+  handGroup.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  const el = Math.abs(z.y);                                                                               // sin(light elevation): squash y so the stretched shadow looks undistorted
+  handGroup.scale.set(handState.scale, handState.scale * el, handState.scale);
+  handInner.rotation.z = handState.spin;
+}
 if (shot.hand) {
-  handGroup = new THREE.Group();
+  handGroup = new THREE.Group(); handInner = new THREE.Group(); handGroup.add(handInner);
   const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const add = (geo, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, ghost); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; handGroup.add(m); return m; };
-  add(new RoundedBoxGeometry(0.95, 0.16, 1.0, 3, 0.07), 0, 0, 0);                            // palm
-  [[0.34, 0.85], [0.12, 1.0], [-0.1, 0.95], [-0.3, 0.75]].forEach(([z, l], i) => {          // fingers point +X
-    const f = add(new THREE.CapsuleGeometry(0.095, l, 4, 10), 0.47 + l / 2, 0, z); f.rotation.z = Math.PI / 2; f.rotation.y = (i - 1.5) * -0.07; });
-  const th = add(new THREE.CapsuleGeometry(0.1, 0.55, 4, 10), 0.2, 0, -0.62); th.rotation.z = Math.PI / 2; th.rotation.y = -0.6;
-  add(new RoundedBoxGeometry(2.6, 0.3, 0.8, 3, 0.1), -1.75, 0, 0);                            // wrist + forearm
-  handGroup.scale.setScalar(1.25);
-  const Pc = V(-2.3, 0, 2.3), H = L.clone().lerp(Pc, 0.5);          // halfway between lamp and floor => shadow is 2x the hand
-  handGroup.position.copy(H); handGroup.rotation.y = Math.PI / 4; world.add(handGroup);
+  const add = (geo, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, ghost); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; handInner.add(m); return m; };
+  add(new RoundedBoxGeometry(0.78, 0.8, 0.16, 3, 0.07), 0, 0, 0);                              // palm
+  [[-0.3, 0.56, 0.68], [-0.1, 0.83, 0.88], [0.1, 0.83, 0.82], [0.3, 0.56, 0.6]].forEach(([fx, ang, len], i) => {  // fingers fan out (+Y)
+    const a = (i - 1.5) * -0.2, f = add(new THREE.CapsuleGeometry(0.075, len, 4, 10), 0, 0, 0); f.position.set(fx + Math.sin(-a) * len / 2 * 0.0, 0.4 + Math.cos(a) * (len / 2 + 0.05), 0); f.position.x = fx - Math.sin(a) * (len / 2 + 0.05); f.rotation.z = a; });
+  const th = add(new THREE.CapsuleGeometry(0.085, 0.5, 4, 10), -0.55, 0.0, 0); th.rotation.z = -0.95; th.position.set(-0.56, 0.02, 0);   // thumb
+  add(new RoundedBoxGeometry(0.5, 1.6, 0.2, 3, 0.09), 0, -1.1, 0);                              // wrist + forearm
+  handGroup.visible = false; world.add(handGroup); placeHand();
 }
 
 // ------------------------------------------------------------ Thimble
@@ -445,7 +478,7 @@ scene.add(key, key.target);
 const bounce = new THREE.DirectionalLight(0xffd7a8, 0.55); bounce.position.set(-5, 3, 9); scene.add(bounce);
 // 3) cold rim from the spool
 const rim = new THREE.PointLight(BRAND.ai, 30, 12, 2); rim.position.set(-2.4, 1.4, -2.6); scene.add(rim);
-const spoolGlow = new THREE.PointLight(BRAND.ai, 12, 16, 2); spoolGlow.position.set(-2.7, 4, -13); scene.add(spoolGlow);
+const spoolGlow = new THREE.PointLight(BRAND.ai, 12, 16, 2); spoolGlow.position.set(-2.7, 3.5, -10.2); scene.add(spoolGlow);
 // 4) night ambient: cool above, warm-brown from the table
 const hemi = new THREE.HemisphereLight(0x3b4c8f, 0x2a1608, 0.55); scene.add(hemi);
 
@@ -488,11 +521,11 @@ gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = shot.clean ? 0.9 : 
 gtao.updateGtaoMaterial({ radius: 0.28, distanceExponent: 1.4, thickness: 1.2, scale: 1.2, samples: 16, distanceFallOff: 1.0, screenSpaceRadius: false });
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1, rings: 2, samples: 16 });
 const gtaoRender = gtao.render.bind(gtao);
-gtao.render = (...a) => { conePieces.forEach(o => o.visible = false); if (handGroup) handGroup.visible = false; gtaoRender(...a); conePieces.forEach(o => o.visible = !shot.clean); if (handGroup) handGroup.visible = true; };
+gtao.render = (...a) => { conePieces.forEach(o => o.visible = false); if (handGroup) handGroup.visible = false; gtaoRender(...a); conePieces.forEach(o => o.visible = !shot.clean); if (handGroup) handGroup.visible = handOn; };
 composer.addPass(gtao);
 const bokeh = new BokehPass(scene, camera, { focus: shot.focus, aperture: shot.ap, maxblur: 0.012 });
 const bokehRender = bokeh.render.bind(bokeh);
-bokeh.render = (...a) => { conePieces.forEach(o => o.visible = false); if (handGroup) handGroup.visible = false; bokehRender(...a); conePieces.forEach(o => o.visible = !shot.clean); if (handGroup) handGroup.visible = true; };
+bokeh.render = (...a) => { conePieces.forEach(o => o.visible = false); if (handGroup) handGroup.visible = false; bokehRender(...a); conePieces.forEach(o => o.visible = !shot.clean); if (handGroup) handGroup.visible = handOn; };
 composer.addPass(bokeh);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(shot.w, shot.h), shot.clean ? 0.08 : 0.38, 0.75, 0.82));
 composer.addPass(new FilmPass(shot.clean ? 0.08 : 0.2, false));
@@ -505,5 +538,32 @@ composer.addPass(new ShaderPass({
     c.rgb *= mix(1.0 - strength, 1.0, v); gl_FragColor = c; }`,
 }));
 composer.addPass(new OutputPass());
-if (new URLSearchParams(location.search).get('raw')) renderer.render(scene, camera); else composer.render();
-window.__ready = true;
+// ------------------------------------------------------------ animation API (used by the reel renderer)
+const REEL = new URLSearchParams(location.search).get('reel');
+const dust = conePieces[1];
+const key0 = key.intensity;
+window.setState = (c = {}) => {
+  if (c.cam) {
+    const k = c.cam; camera.position.set(...k.pos); camera.up.set(0, 1, 0); camera.lookAt(...k.look);
+    if (k.roll) camera.rotateZ(k.roll);
+    if (k.fov) { camera.fov = k.fov; camera.updateProjectionMatrix(); }
+    if (k.focus != null) bokeh.uniforms.focus.value = k.focus;
+    if (k.ap != null) bokeh.uniforms.aperture.value = k.ap;
+  }
+  const th = c.th || {}, u = thimble.userData;
+  if (th.pos) thimble.position.set(...th.pos);
+  if (th.rotY != null) thimble.rotation.y = th.rotY;
+  if (th.head) { u.head.rotation.x = th.head[0]; u.head.rotation.y = th.head[1]; u.head.rotation.z = th.head[2]; }
+  if (th.arms) { u.arms[0].rotation.z = th.arms[0]; u.arms[1].rotation.z = th.arms[1]; if (th.armsX) { u.arms[0].rotation.x = th.armsX[0]; u.arms[1].rotation.x = th.armsX[1]; } }
+  if (th.blink != null) u.lids.forEach(l => { l.m.position.y = l.y0 - 0.052 * th.blink; l.m.scale.y = l.sy0 + 0.5 * th.blink; });
+  if (th.brow) u.brows.forEach((b, i) => { b.position.y = th.brow[i] * 0.02; b.rotation.z = (i ? -1 : 1) * (th.browTilt || 0); });
+  if (th.mouth != null) u.setMouth(th.mouth);
+  if (th.squash != null) thimble.scale.set(1 + th.squash * 0.5, 1 - th.squash, 1 + th.squash * 0.5);
+  if (c.hand && handGroup) { handOn = !!c.hand.on; Object.assign(handState, c.hand); placeHand(); handGroup.visible = handOn; }
+  if (c.t != null) { dust.rotation.y = c.t * 0.015; dust.position.y = Math.sin(c.t * 0.4) * 0.15; key.intensity = key0 * (1 + 0.012 * Math.sin(c.t * 5.3)); }
+  if (c.pulse != null) { spoolGlow.intensity = 12 * (1 + 0.6 * c.pulse); if (blueMat) blueMat.emissiveIntensity = 2.6 * (1 + 0.5 * c.pulse); }
+  if (c.exposure != null) renderer.toneMappingExposure = c.exposure;
+};
+window.renderFrame = () => { composer.render(); return true; };
+if (REEL) { window.__ready = true; }
+else { if (new URLSearchParams(location.search).get('raw')) renderer.render(scene, camera); else composer.render(); window.__ready = true; }
