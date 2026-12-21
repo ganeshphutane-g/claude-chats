@@ -14,8 +14,8 @@ void main(){ uv=q; vec2 s=(q*2.-1.)*vec2(1,-1); vec3 P=vec3(s.x/K.x*z,s.y/K.y*z,
  if(sway.x>0.){ float w=clamp((s.y-swr.x)/max(swr.y-swr.x,1e-3),0.,1.); w*=w; float ph=dot(s,vec2(3.1,2.3))*sway.z+z*.7; P.x+=sway.x*z*w*(sin(t*sway.y+ph)+.5*sin(t*sway.y*2.3+ph*2.1)); P.y+=.35*sway.x*z*w*sin(t*sway.y*1.4+ph*1.7); }
  P=R*(P+off-C); vz=-P.z; gl_Position=vec4(P.x*K2.x,P.y*K2.y,-P.z*(1.0)-0.02+ -P.z*0.0,-P.z); gl_Position.z=(-P.z/400.*2.-1.)*-P.z; }"""
 FS_L="""#version 330
-in vec2 uv; in float vz; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; out vec4 o;
-void main(){ vec2 uv=1.-abs(1.-abs(uv)); if(rip.w>0.){ vec2 d=(uv-rip.xy)/vec2(rip.z,rip.z*ripp.z); float r=length(d); float h=0.; vec2 g=vec2(0); for(int i=0;i<3;i++){ float fi=float(i); vec2 c=vec2(sin(fi*2.4+floor(t*.55+fi*.33)*1.7),cos(fi*4.1+floor(t*.55+fi*.33)*2.3))*.45*step(.5,fi); vec2 e=d-c; float q=length(e); float ph=fract(t*.55+fi*.33); float env=exp(-pow((q-ph*1.7)/.22,2.))*(1.-ph); g+=normalize(e+1e-4)*cos((q-ph*1.7)*26.)*env; } g+=.25*vec2(sin(d.y*9.+t*1.7),cos(d.x*8.-t*1.3)); uv+=g*rip.w*rip.z*vec2(1.,ripp.z)*smoothstep(1.02,.8,r); }
+in vec2 uv; in float vz; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; uniform sampler2D fl; uniform float fk; out vec4 o;
+void main(){ vec2 uv=1.-abs(1.-abs(uv)); if(fk!=0.) uv+=texture(fl,uv).rg*fk; if(rip.w>0.){ vec2 d=(uv-rip.xy)/vec2(rip.z,rip.z*ripp.z); float r=length(d); float h=0.; vec2 g=vec2(0); for(int i=0;i<3;i++){ float fi=float(i); vec2 c=vec2(sin(fi*2.4+floor(t*.55+fi*.33)*1.7),cos(fi*4.1+floor(t*.55+fi*.33)*2.3))*.45*step(.5,fi); vec2 e=d-c; float q=length(e); float ph=fract(t*.55+fi*.33); float env=exp(-pow((q-ph*1.7)/.22,2.))*(1.-ph); g+=normalize(e+1e-4)*cos((q-ph*1.7)*26.)*env; } g+=.25*vec2(sin(d.y*9.+t*1.7),cos(d.x*8.-t*1.3)); uv+=g*rip.w*rip.z*vec2(1.,ripp.z)*smoothstep(1.02,.8,r); }
  float a=texture(al,uv).r; if(a<.002) discard; vec3 c=texture(g0,uv).rgb*w0; if(n>1)c+=texture(g1,uv).rgb*w1; if(n>2)c+=texture(g2,uv).rgb*w2; if(n>3)c+=texture(g3,uv).rgb*w3; if(n>4)c+=texture(g4,uv).rgb*w4; c*=tint;
  float f=fog.a*(1.-exp(-max(vz-fogr.x,0.)/fogr.y)); c=mix(c,fog.rgb*a,f); o=vec4(c,a)*op; }"""
 FS_SKY="""#version 330
@@ -69,7 +69,7 @@ class Comp:
         s.P['L']=c.program(vertex_shader=VS_L,fragment_shader=FS_L); s.P['S']=c.program(vertex_shader=VS_SPR,fragment_shader=FS_SPR); s.ib=c.buffer(reserve=4*12*4000,dynamic=True); s.V['S']=c.vertex_array(s.P['S'],[(s.q,'2f','p'),(s.ib,'4f 4f 4f/i','i_pos','i_col','i_par')])
         T=lambda w,h,d='f2':c.texture((w,h),4,dtype=d); 
         def fb(w,h,depth=False,d='f2'): t=T(w,h,d); t.repeat_x=t.repeat_y=False; f=c.framebuffer([t],c.depth_renderbuffer((w,h)) if depth else None); f.t=t; return f
-        s.H=[fb(w,h) for _ in range(2)]; s.Lr=fb(w,h,True); s.h1=fb(w//2,h//2); s.h2=fb(w//2,h//2); s.q1=fb(w//4,h//4); s.q2=fb(w//4,h//4); s.fg=fb(w//3,h//3); s.B=[(fb(w//k,h//k),fb(w//k,h//k)) for k in(4,8,16,32)]; s.out=fb(w,h,d='f1'); s.txt=c.texture((w,h),4,dtype='f1'); s.cur=s.H[0]; s.plates={}; s.fbk=fb
+        s.H=[fb(w,h) for _ in range(2)]; s.Lr=fb(w,h,True); s.h1=fb(w//2,h//2); s.h2=fb(w//2,h//2); s.q1=fb(w//4,h//4); s.q2=fb(w//4,h//4); s.fg=fb(w//3,h//3); s.B=[(fb(w//k,h//k),fb(w//k,h//k)) for k in(4,8,16,32)]; s.out=fb(w,h,d='f1'); s.txt=c.texture((w,h),4,dtype='f1'); s.cur=s.H[0]; s.plates={}; s.fl={}; s.fbk=fb
         s.setcam(None)
     def u(self,prog,**kw):
         p=self.P[prog]
@@ -86,7 +86,27 @@ class Comp:
         nx,ny=len(xs)+2,len(ys)+2; q=np.stack(np.meshgrid((xs+.5)/W,(ys+.5)/H),-1).reshape(-1,2); q[:,0]=np.where(q[:,0]<1/W,0,np.where(q[:,0]>1-1/W,1,q[:,0])); q[:,1]=np.where(q[:,1]<1/H,0,np.where(q[:,1]>1-1/H,1,q[:,1])); ny_,nx_=len(ys),len(xs); q=np.pad(q.reshape(ny_,nx_,2),((1,1),(1,1),(0,0)),mode='edge'); q[0,:,1]=-.16; q[-1,:,1]=1.16; q[:,0,0]=-.16; q[:,-1,0]=1.16; q=q.reshape(-1,2); zz=np.pad(zz,1,mode='edge'); am=np.pad(am,1,mode='edge'); vb=np.c_[q,zz.ravel()].astype(F)
         i,j=np.meshgrid(np.arange(ny-1),np.arange(nx-1),indexing='ij'); k=am[:-1,:-1]|am[1:,:-1]|am[:-1,1:]|am[1:,1:]; i,j=i[k],j[k]; a=i*nx+j; ix=np.stack([a,a+nx,a+1,a+1,a+nx,a+nx+1],1).astype(np.int32)
         p.vao=None if not len(ix) else s.c.vertex_array(s.P['L'],[(s.c.buffer(vb.tobytes()),'2f 1f','q','z')],s.c.buffer(ix.tobytes())); p.zmed=float(np.median(Z[al>.5])) if (al>.5).any() else 10; s.plates[path]=p; return p
+    def morph(s,pa,pb,fa,fb,f,w,t=0,pos=None,**kw):
+        """in-between of two baked animation states: both are bent along optical flow to the same pose, then blended (alpha-correct)"""
+        sm=lambda x:(lambda y:y*y*(3-2*y))(min(max(x,0),1)); oa,ob=1-sm(2*f-1),sm(2*f); op=kw.get('op',1)
+        if pos is not None:   # rigid pieces with known paths: exact flow, nearest piece wins
+            v=[]
+            for P in pos: a=(np.linalg.inv(pa.M)[:3,:3]@P.T).T+np.linalg.inv(pa.M)[:3,3]; v.append(np.stack([(a[:,0]*pa.K[0]/-a[:,2]+1)/2,(1-a[:,1]*pa.K[1]/-a[:,2])/2],1))
+            h,w_=480,270; g=np.stack(np.meshgrid((np.arange(w_)+.5)/w_,(np.arange(h)+.5)/h),-1).astype(F); c=(v[0]*(1-f)+v[1]*f).astype(F); i=(((g[:,:,None]-c)*np.array([1,16/9],F))**2).sum(-1).argmin(-1); m=(v[1]-v[0]).astype(np.float16)[i]
+            if 'pos' not in s.fl: x=s.c.texture((w_,h),2,dtype='f2'); x.filter=(mg.NEAREST,mg.NEAREST); s.fl['pos']=[x]
+            x=s.fl['pos'][0]; x.write(m.tobytes()); s.layer(pa,w,t,flow=x,fk=-f,**{**kw,'op':oa*op}); s.layer(pb,w,t,flow=x,fk=1-f,**{**kw,'op':ob*op}); return
+        k=(pa,pb)
+        if k not in s.fl:
+            I=[]
+            for q in(fa,fb):
+                d=np.load(q,allow_pickle=True); c=sum(d['g_'+str(g)].astype(F) for g in d['groups']); a=d['alpha'].astype(F)[...,None]; c=np.clip(c*1.3,0,1)**.45*np.minimum(a*4,1)+(1-a)*.42*np.array([.2,1.0,.6],F); I.append(cv2.resize((np.clip(c,0,1)*255).astype(np.uint8),(c.shape[1]//2,c.shape[0]//2),interpolation=cv2.INTER_AREA))
+            g=[cv2.cvtColor(x,cv2.COLOR_RGB2GRAY) for x in I]; D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); D.setFinestScale(1); D.setVariationalRefinementIterations(5); o=[]
+            for a,b in((0,1),(1,0)): v=D.calc(g[a],g[b],None); v=cv2.GaussianBlur(cv2.medianBlur(v,5),(0,0),2.0); h,w_=v.shape[:2]; v=v/np.array([w_,h],F); x=s.c.texture((w_,h),2,v.astype(np.float16).tobytes(),dtype='f2'); x.filter=(mg.LINEAR,mg.LINEAR); x.repeat_x=x.repeat_y=False; o.append(x)
+            s.fl[k]=o
+        a,b=s.fl[k]; s.layer(pa,w,t,flow=a,fk=-f,**{**kw,'op':oa*op}); s.layer(pb,w,t,flow=b,fk=-(1-f),**{**kw,'op':ob*op})
     def unload(s):
+        for o in s.fl.values(): [x.release() for x in o]
+        s.fl={}
         for p in s.plates.values(): [t.release() for t in p.tex.values()]; p.al.release(); p.vao and p.vao.release()
         s.plates={}
     # camera
@@ -102,7 +122,7 @@ class Comp:
     def add(s): s.c.enable(mg.BLEND); s.c.disable(mg.DEPTH_TEST); s.c.blend_func=(mg.ONE,mg.ONE)
     def sky(s,t,top,mid,bot,cl1=(1,1,1),cl2=(.5,.5,.6),hor=.4,cloud=.5,stars=0,speed=.01,scale=2.0,moon=(0,0,0,0),moonc=(1,1,1),off=(0,0)):
         s.cur.use(); s.c.disable(mg.BLEND|mg.DEPTH_TEST); s.u('sky',t=t,top=top,mid=mid,bot=bot,cl1=cl1,cl2=cl2,hor=hor,cloud=cloud,stars=float(stars),speed=speed,scale=scale,moon=moon,moonc=moonc,off=off,asp=s.asp); s.V['sky'].render(mg.TRIANGLE_STRIP)
-    def layer(s,p,w,t=0,blur=0,sway=(0,1,1),swr=(-1,1),fog=(0,0,0,0),fogr=(0,10),op=1.0,tint=(1,1,1),hl=.6,off=(0,0,0),rip=(0,0,0,0),ripp=(0,0,1)):
+    def layer(s,p,w,t=0,blur=0,sway=(0,1,1),swr=(-1,1),fog=(0,0,0,0),fogr=(0,10),op=1.0,tint=(1,1,1),hl=.6,off=(0,0,0),rip=(0,0,0,0),ripp=(0,0,1),flow=None,fk=0.0,add=False):
         g=[k for k in p.groups if np.max(w.get(k,0))>1e-4][:5]
         if op<=.002 or p.vao is None: return
         tg=s.Lr; tg.use(); s.c.disable(mg.BLEND); s.c.enable(mg.DEPTH_TEST); s.c.clear(0,0,0,0,depth=1.0); P=s.P['L']
@@ -112,7 +132,9 @@ class Comp:
             v=w[g[i]] if i<len(g) else 0; v=np.broadcast_to(np.array(v,float),(3,))
             if f'w{i}' in P: P[f'w{i}'].value=tuple(v)
         if not g: p.tex[p.groups[0]].use(0)
-        p.al.use(6); P['al'].value=6; P['n'].value=max(len(g),1); P['K'].value=(float(p.K[0]),float(p.K[1])); P['K2'].value=tuple(map(float,s.K2)); P['R'].write(s.R.T.astype(F).tobytes()); P['C'].value=tuple(map(float,s.C)); s.u('L',off=off,rip=rip,ripp=ripp,t=float(t),sway=(*sway,0),swr=(*swr,0,0),fog=fog,fogr=fogr,op=1.0,tint=tint); p.vao.render(mg.TRIANGLES)
+        p.al.use(6); P['al'].value=6; P['fl'].value=7; P['fk'].value=float(fk) if flow is not None else 0.0
+        if flow is not None: flow.use(7)
+        P['n'].value=max(len(g),1); P['K'].value=(float(p.K[0]),float(p.K[1])); P['K2'].value=tuple(map(float,s.K2)); P['R'].write(s.R.T.astype(F).tobytes()); P['C'].value=tuple(map(float,s.C)); s.u('L',off=off,rip=rip,ripp=ripp,t=float(t),sway=(*sway,0),swr=(*swr,0,0),fog=fog,fogr=fogr,op=1.0,tint=tint); p.vao.render(mg.TRIANGLES)
         s.c.disable(mg.DEPTH_TEST); src=tg.t
         if blur>.4: src=s._blur(tg.t,blur,hl)
         s.cur.use(); s.over(); src.use(0); s.u('copy',s=0,k=float(op)); s.V['copy'].render(mg.TRIANGLE_STRIP)

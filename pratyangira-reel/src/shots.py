@@ -11,9 +11,10 @@ class X:
     def pts(s,n):
         if n not in s.pt: s.pt[n]={k:v for k,v in np.load(D+n+'_pts.npz').items()}
         return s.pt[n]
-    def seq(s,name,pre,n,x,w,t,**k):
-        x=min(max(x,0),n-1); i=int(x); f=x-i; s.c.layer(s.p(f'{name}_{pre}{i}'),w,t,**k)
-        if f>.02 and i+1<n: s.c.layer(s.p(f'{name}_{pre}{i+1}'),w,t,**{**k,'op':ease(f)*k.get('op',1)})
+    def seq(s,name,pre,n,x,w,t,fmt='{}',path=None,**k):
+        x=min(max(x,0),n-1); i=int(x); f=x-i; N=[f'{name}_{pre}{fmt.format(q)}' for q in(i,min(i+1,n-1))]
+        if f<.02 or i+1>=n: s.c.layer(s.p(N[0]),w,t,**k)
+        else: s.c.morph(s.p(N[0]),s.p(N[1]),D+N[0]+'.npz',D+N[1]+'.npz',f,w,t,pos=None if path is None else (path[i],path[i+1]),**k)
 RS=np.random.RandomState(7); PR=RS.rand(600,8)
 def motes(c,t,n=60,col=(1,.8,.5),I=.35,size=(.002,.007),v=(.01,.012),area=(-1,1,-1,1),kind=0,soft=.5,seed=0,tw=1.0):
     """floating dust / embers / fireflies in screen space"""
@@ -47,7 +48,7 @@ DUSK=dict(top=(.025,.04,.15),mid=(.62,.22,.16),bot=(.35,.14,.12),cl1=(.85,.32,.2
 # =====================================================================  1
 def s1a(x,t,u,d):
     c=x.c; p=x.p('s1a_mid'); z=-1.05*eio(u*.96)-.10*u; k=.010*math.sin(t*1.7)*(1-u); c.setcam(p,(-.18*ease(u)+k*.3,.02*math.sin(t*2.1)-.10*ease(u),z),(1.2*ease(u),-1.0*ease(u),0),1.0+.18*eio(u)); fk=FK(t,1,.10)*(1 if not(1.55<t<1.63 or 1.72<t<1.77) else .35)
-    c.sky(t,**NIGHT,hor=.46,cloud=.85,stars=1.1,moon=(.27,.835,.030,0),moonc=(.62,.68,.85)); fog=(.030,.042,.085,.88); w=dict(amb=1.1,moon=1.2,lamp=fk,head=1,rim=0,emit=.5)
+    c.sky(t,**NIGHT,hor=.46,cloud=.85,stars=1.1,moon=(.235,.905,.028,0),moonc=(.62,.68,.85)); fog=(.030,.042,.085,.88); w=dict(amb=1.1,moon=1.2,lamp=fk,head=1,rim=0,emit=.5)
     c.layer(p,w,t,sway=(.0035,1.1,1),fog=fog,fogr=(9,26)); c.glow([(1.70,7.2,4.80)],.9,(1,.55,.18),.55*fk); c.glow([(1.70,7.2,4.75)],2.6,(1,.45,.12),.10*fk)
     vis=1-ramp(t,1.35,2.35); bl=9*ramp(t,1.4,2.3)
     if vis>0: c.layer(x.p('s1a_old'),dict(amb=1,moon=1,lamp=fk,head=.9),t,op=vis**1.4,blur=bl,fog=fog,fogr=(9,26),off=(0,.05*ramp(t,1.3,2.4),0))
@@ -59,18 +60,15 @@ def s1a(x,t,u,d):
 def s1b(x,t,u,d):
     c=x.c; p=x.p('s1b_gr'); c.setcam(p,(.03*(1-u),-.02*u,-.05-.24*eio(u)),(-1.0*u,0,.8*(1-u)),1.06); c.sky(t,**NIGHT,hor=.80,cloud=.5); o=eio(min(t/1.45,1)); g=ramp(t,.25,1.7); fk=FK(t,3,.10); fog=(.030,.042,.085,.8)
     c.layer(p,dict(amb=1.2,moon=1.2,lamp=1.1,front=.8,inner=.8*g),t,blur=6,fog=fog,fogr=(4,9)); c.glow([(0,.1,.28)],.55,(1,.55,.18),.16*g*fk)
-    x.seq('s1b','b',14,o*13,dict(amb=1.2,moon=1.1,lamp=1,front=1.0,inner=1.35*g*fk),t) if 0 else _bag(x,o*13,dict(amb=1.2,moon=1.1,lamp=1,front=1.0,inner=1.35*g*fk),t)
+    x.seq('s1b','b',14,o*13,dict(amb=1.2,moon=1.1,lamp=1,front=1.0,inner=1.35*g*fk),t,fmt='{:02d}')
     c.rays(t,(.5,.60),(0,-1),(1,.62,.24),.55*g,1.1,9,.42,3) if 0 else c.rays(t,(.5,.50),(0,1),(1,.60,.22),.24*g,.75,11,.40,3); c.glow([(0,.10,.30)],.24,(1,.60,.24),.13*g*fk); motes(c,t,70,(1,.72,.34),.95*g,(.0015,.0055),(.01,.10),(-.6,.6,-.35,.9)); return dict(bloom=.65+.2*g,vig=.68)
-def _bag(x,k,w,t,**kw):
-    i=int(min(max(k,0),13)); f=k-i; x.c.layer(x.p(f's1b_b{i:02d}'),w,t,**kw)
-    if f>.02 and i<13: x.c.layer(x.p(f's1b_b{i+1:02d}'),w,t,op=ease(f),**kw)
 def eyes(c,P,I,t,r=.05,col=(1,.06,.02)):
     for i,p in enumerate(P): c.glow([p],r,col,I*(.9+.1*math.sin(t*9+i))); c.glow([p],r*.35,(1,.5,.25),I*.8)
 def s1c(x,t,u,d):
     c=x.c; p=x.p('s1c_idol'); c.setcam(p,(.012*(1-u),.004,-.055*out(u)),(0,0,0),1.12); g=ramp(t,.05,.55); fk=FK(t,5,.08); c.sky(t,top=(.012,.014,.035),mid=(.035,.03,.05),bot=(.10,.05,.03),hor=.2,cloud=0); bokeh(c,t,18,I=.08); c.layer(x.p('s1c_bag'),dict(key=.55,inner=1.6*g,rim=.6,rim2=.8,amb=.8),t,blur=10); c.layer(p,dict(key=.55+.55*g,inner=1.5*g*fk,rim=1.3,rim2=1.5,amb=.55),t); E=[(-.0128,-.0345,.2768),(.0128,-.0345,.2768)]; eyes(c,E,.8*ramp(t,.30,.55),t,.0060); motes(c,t,40,(1,.72,.34),.8,(.002,.007),(.02,.10)); return dict(bloom=.7,vig=.6,flash=.35*math.exp(-((t-.42)/.07)**2),flashc=(1,.75,.4))
 # =====================================================================  2
 def s2a(x,t,u,d):
-    c=x.c; p=x.p('s2a_temple'); e=eio(u); q=x.pts('s2a'); c.setcam(p,(-.22+.22*e,-.62+1.55*e,.10-.55*e),(-15+16.5*e,-1.2*(1-e),0),1.12); fk=FK(t,2,.14); c.sky(t,**DUSK,hor=.40-.33*(1-e),cloud=.8,stars=.5,scale=1.8,speed=.012); fog=(.22,.09,.085,.55); c.layer(p,dict(amb=1.15,dusk=1.0,lamp=.95,gate=.92*FK(t,8,.06),fire=.5*fk),t,fog=fog,fogr=(14,40),sway=(.002,1,1))
+    c=x.c; p=x.p('s2a_temple'); e=eio(u); q=x.pts('s2a'); c.setcam(p,(-.22+.22*e,-.62+1.55*e,.10-.55*e),(-15+9.5*e,-1.2*(1-e),0),1.12-.07*e); fk=FK(t,2,.14); c.sky(t,**DUSK,hor=.40-.33*(1-e),cloud=.8,stars=.5,scale=1.8,speed=.012); fog=(.22,.09,.085,.55); c.layer(p,dict(amb=1.15,dusk=1.0,lamp=.78,gate=.70*FK(t,8,.06),fire=.5*fk),t,fog=fog,fogr=(14,40),sway=(.002,1,1))
     B=c.proj(q['bulbs']); n=len(B); tw=.75+.25*np.sin(t*2.2+np.arange(n)*1.9); c.sprites(np.stack([B[:,0],B[:,1],np.full(n,.0085)],1),np.c_[np.tile((1,.70,.32),(n,1)),.85*tw],np.tile([.5,0,0,1],(n,1))); c.glow([(0,.4,1.9)],1.9,(1,.55,.20),.35)
     c.fog(t,(.16,.09,.08),.35,(.28,.36,.44,.60),2.0,.04); c.layer(x.p('s2a_people'),dict(amb=1.1,dusk=1.1,lamp=.8,gate=1.3,fire=1.2*fk),t); c.layer(x.p('s2a_homa'),dict(amb=1,dusk=1,lamp=.6,gate=.8,fire=1.15*fk,emit=.8*fk),t); f=q['homa'][0]; c.glow([f+np.array([0,0,.5])],1.5,(1,.40,.10),.34*fk); 
     for i,(dx,h) in enumerate(((-.12,.66),(.12,.72),(0,.98))): c.flame([f+np.array([dx,0,-.03])],h*(.9+.15*fk),t+i*3.1,i*2.7,True,.62)
@@ -98,7 +96,7 @@ def s4c(x,t,u,d):
     c=x.c; p=x.p('s4c_house'); e=ease(u); q=x.pts('s4c'); c.setcam(p,(.10-.10*e,.0,-.10-1.05*e),(0,-.5+.5*e,0),1.06); c.sky(t,**NIGHT,hor=.5,cloud=.9,stars=.9); f=FK(t,4,.09); c.layer(x.p('s4c_in'),dict(amb=1,room=.62*f),t); c.layer(x.p('s4c_fam'),dict(amb=.7,room=.55*f,moon=.4),t,sway=(.0012,.9,.5)); c.fog(t,(.40,.22,.08),.16,(.2,.4,.6,.8),2,.03); c.layer(p,dict(amb=1.9,moon=2.5,room=f,lamp=1.25*FK(t,7,.2)),t); c.layer(x.p('s4c_por'),dict(amb=1.6,moon=1.9,room=f,lamp=1.5*FK(t,7,.2)),t,blur=2); lamps(c,q['diya'],.055,t,5); c.fog(t,(.05,.065,.11),.45,(-.2,-.05,.12,.34),2.2,.06); leaves(c,t,10,v=(.22,-.10),col=((.10,.10,.12),(.14,.11,.10))); return dict(bloom=.6,vig=.62,sat=.95)
 # =====================================================================  5
 def s5a(x,t,u,d):
-    c=x.c; p=x.p('s5a_t'); q=x.pts('s5a'); e=ease(u); c.setcam(p,(0,0,.03-.12*e),(0,0,-5+9*e),1.12); f,g=FK(t,1,.14),FK(t,9,.14); W=dict(amb=1,lamp=1.15*f,lamp2=1.1*g,key=1.0); st=8*min(t/1.05,1)**.8; c.layer(x.p('s5a_t0'),W,t); c.layer(p,W,t,op=ramp(st,3.5,8)); x.seq('s5a','k',9,st,W,t); lamps(c,q['kuthu'],.030,t,2,1.2,.45); lamps(c,q['diya'],.030,t,8,1.2,.45); motes(c,t,30,(1,.8,.5),.35,(.0015,.005),(.01,.01)); return dict(bloom=.5,vig=.66)
+    c=x.c; p=x.p('s5a_t'); q=x.pts('s5a'); e=ease(u); c.setcam(p,(0,0,.03-.12*e),(0,0,-5+9*e),1.12); f,g=FK(t,1,.14),FK(t,9,.14); W=dict(amb=1,lamp=1.15*f,lamp2=1.1*g,key=1.0); st=8*min(t/1.05,1)**.8; c.layer(x.p('s5a_t0'),W,t); c.layer(p,W,t,op=ramp(st,3.5,8)); x.seq('s5a','k',9,st,W,t,path=q['sh'].reshape(9,-1,3)); lamps(c,q['kuthu'],.030,t,2,1.2,.45); lamps(c,q['diya'],.030,t,8,1.2,.45); motes(c,t,30,(1,.8,.5),.35,(.0015,.005),(.01,.01)); return dict(bloom=.5,vig=.66)
 def s5b(x,t,u,d):
     c=x.c; p=x.p('s5b_lamp'); q=x.pts('s5b'); e=ease(u); c.sky(t,top=(.012,.010,.018),mid=(.05,.026,.018),bot=(.03,.014,.010),hor=.35,cloud=0); c.setcam(p,(0,0,0),(0,0,0),1.0); bokeh(c,t,22,I=.09); g=ramp(t,2.35,3.4)
     m=x.p('s10a_temple'); 
@@ -193,6 +191,6 @@ IDS=.163; _ey=lambda:[(sx*.36*IDS,.40-.95*IDS,.545+(7.42+.25)*IDS) for sx in(-1,
 def s11a(x,t,u,d):
     c=x.c; p=x.p('s11a_mid'); q=x.pts('s11a'); e=ease(u*.85+.1); c.setcam(p,(-.1+.1*e,.0,.05-1.15*e),(.3,0,0),1.06); c.sky(t,**DUSK,hor=.43,cloud=.9,stars=.7,scale=1.6); fog=(.24,.11,.12,.66); c.layer(x.p('s11a_sky'),dict(amb=1.1,emit=1.0,dusk=.9),t,fog=(.30,.14,.15,.55),fogr=(60,60)); c.layer(p,dict(amb=1.15,dusk=1.15,lamp=FK(t,1,.05),emit=.5),t,sway=(.003,1.1,1),fog=fog,fogr=(12,34)); [c.glow([l],.9,(1,.55,.18),.50) for l in q['lamp']]; c.fog(t,(.20,.11,.12),.55,(.28,.36,.44,.58),2.2,.05); leaves(c,t,9,v=(.12,-.09)); return dict(bloom=.52,vig=.58)
 def s11b(x,t,u,d):
-    c=x.c; e=ease(u); W,q=sanct(x,'s11',t,(-.30+.30*e,-.24+.28*e,-.26-.40*e),(-3+3*e,-2+2*e,0),1.05,fgblur=0); smoke(c,t,.30,-.36,(.40,.32,.28),.6,.10,1.1,1); motes(c,t,50,(1,.75,.4),.5,(.0015,.006),(.006,.025)); return dict(bloom=.66,vig=.60)
+    c=x.c; e=ease(u); W,q=sanct(x,'s11',t,(-.30+.30*e,-.13+.24*e,-.22-.36*e),(-3+3*e,-2+2*e,0),1.05,fgblur=0); smoke(c,t,.30,-.36,(.40,.32,.28),.6,.10,1.1,1); motes(c,t,50,(1,.75,.4),.5,(.0015,.006),(.006,.025)); return dict(bloom=.66,vig=.60)
 def s11c(x,t,u,d):
-    c=x.c; e=ease(min(t/3.8,1)); dk=ramp(t,3.55,4.3); W,q=sanct(x,'s11',t,(0,.09+.10*e,-.55-.40*e),(0,0,0),1.05,blurb=3+8*dk,godw=1.0-.25*dk,fgblur=8*dk); eyes(c,_ey(),.5*(1-.6*dk),t,.030); c.rays(t,(.5,.62),(0,1),(1,.66,.30),.11,3,13,.7,3); smoke(c,t,.30,-.36,(.40,.32,.28),.6,.10,1.1,1); leaves(c,t,14,((.85,.03,.06),(1,.46,.03),(1,.90,.78)),(.004,.0095),(.012,-.09),seed=12); motes(c,t,60,(1,.75,.4),.55,(.0015,.006),(.006,.025)); return dict(bloom=.66,vig=.60+.1*dk,expo=1-.62*dk,fade=1-ramp(t,6.15,6.62))
+    c=x.c; e=ease(min(t/3.8,1)); dk=ramp(t,3.55,4.3); W,q=sanct(x,'s11',t,(0,.11+.12*e,-.55-.34*e),(0,0,0),1.05,blurb=3+8*dk,godw=1.0-.10*dk,fgblur=8*dk); eyes(c,_ey(),.5*(1-.6*dk),t,.030); c.rays(t,(.5,.62),(0,1),(1,.66,.30),.11,3,13,.7,3); smoke(c,t,.30,-.36,(.40,.32,.28),.6,.10,1.1,1); leaves(c,t,14,((.85,.03,.06),(1,.46,.03),(1,.90,.78)),(.004,.0095),(.012,-.09),seed=12); motes(c,t,60,(1,.75,.4),.55,(.0015,.006),(.006,.025)); return dict(bloom=.66,vig=.60+.08*dk,expo=1-.36*dk,fade=1-ramp(t,6.15,6.62))

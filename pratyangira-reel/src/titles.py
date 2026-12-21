@@ -62,9 +62,9 @@ class Text:
     def endcard(s,t):
         k=ramp(t,115.15,115.8)*(1-ramp(t,117.45,117.9)); 
         if k<=0: return
-        R=[('HANDMADE WITH AI',mk(cz(76,800),800),2.6,560,GOLD,0),('Bengaluru sacred stories',pp(47,'Medium'),1.0,705,WHITE,.18),('Follow for the next temple',pp(47),1.0,1010,GOLD,.5),('@handmadewith.ai',pp(40,'Medium'),1.0,1085,WHITE,.62)]
+        R=[('HANDMADE WITH AI',mk(cz(76,800),800),2.6,300,GOLD,0),('Bengaluru sacred stories',pp(47,'Medium'),1.0,408,WHITE,.18),('Follow for the next temple',pp(47),1.0,1430,GOLD,.5),('@handmadewith.ai',pp(40,'Medium'),1.0,1506,WHITE,.62)]
         for l,f,tr,y,g,dl in R: im=s.get(('e',l),lambda:paintt(mask(l,f,tr),g,.8,16,(.4,.18,.04) if g is GOLD else None)); a=ramp(t,115.15+dl,115.75+dl)*(1-ramp(t,117.45,117.9)); s.blit(im,(s.w-im.shape[1])/2,y-60+12*(1-a),a)
-        r=s.get('rule',s.rule); s.blit(r,(s.w-520)/2,865,ramp(t,115.5,116.1)*(1-ramp(t,117.45,117.9)))
+        r=s.get('rule',s.rule); s.blit(r,(s.w-520)/2,488,ramp(t,115.5,116.1)*(1-ramp(t,117.45,117.9)))
     def render(s,t):
         s.buf[:]=0; s.dirty=[]
         for a,b,x in TL.TAGS:

@@ -48,7 +48,7 @@ def roomwall(col='wall'):
     pu({col:bx((0,2.2,.9),(3.6,.05,2.2))}); pu({'trimr':bx((0,2.13,-.15),(3.6,.02,.60))}); pu({'floor':P.terrain(-3.6,3.6,-3,2.2,lambda x,y:0*x-.75,4,4)})
     pu({'woodd':geo.join([bx((-1.05,2.10,.95),(.50,.04,.035)),bx((-1.05,2.02,.92),(.48,.12,.012))])}); K,F_=P.kuthu(.30,5); pu(K,(-1.2,2.02,.935)); pu({'brass':geo.xf(P.kalasha(.16),None,(-.86,2.02,.935))}); pu(Q.calendar(.34,.50),(.95,2.13,1.05)); return F_+np.array([-1.2,2.02,.935])
 def s6c(b):
-    s=new('s6c',os_=1.22); s.L('mid'); K=roomwall('wallg'); s.L('mom'); mother(H.base_pose(1.60,elR=(-.325,-.19,1.15),elL=(.325,-.19,1.15)),t=(0,.62,-.75),r=0,handR=None,handL=None); s.L('tab'); pu({'woodd':bx((0,.05,-.03),(1.5,.52,.03))}); n=8
+    s=new('s6c',os_=1.22); s.L('mid'); K=roomwall('wallg'); pu({'floor':P.terrain(-4,4,.2,2.6,lambda x,y:0*x-.75,8,8)}); pu({'woodd':bx((0,2.02,-.38),(4,.04,.40))}); s.L('mom'); mother(H.base_pose(1.60,elR=(-.325,-.19,1.15),elL=(.325,-.19,1.15)),t=(0,.62,-.75),r=0,handR=None,handL=None); s.L('tab'); pu({'woodd':bx((0,.05,-.03),(1.5,.52,.03))}); n=8
     for k in range(n):
         u=k/(n-1); u=u*u*(3-2*u); s.L(f'b{k}'); pu(P.cloth_bag(u,h=.0042,drop=.17*u),(0,0,0)); idol((0,0,.035),.0355) if k>=2 else None
         x=.125+.095*u; z=.425-.17*u; W=lambda sg:A((sg*x,.10-.02*u,z+.095)); E_=lambda sg:A((sg*(.31+.03*u),.43,.40)); Z=lambda sg:A((-sg*.10,-.75,-.62))

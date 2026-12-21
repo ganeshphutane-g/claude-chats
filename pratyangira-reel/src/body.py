@@ -176,7 +176,7 @@ def goddess(kind='idol',h=.018,open_=1.0,pedestal_=True,seed=3):
                     m2=place(m,H)
                 put(k,m2)
     return {k:geo.join(x) for k,x in P.items()}
-def standing_skirt(z0=-4.02,z1=-13.2):
+def standing_skirt(z0=-4.02,z1=-11.6):
     """cosmic form: long pleated silk saree falling from the waist, with gold zari borders and a front pleat fan"""
     na,nz=900,260; a=np.linspace(-np.pi,np.pi,na); v=np.linspace(0,1,nz); z=z0+(z1-z0)*v; rx=np.interp(v,[0,.035,.12,.24,.45,.70,1],[.98,1.10,1.40,1.50,1.42,1.55,2.25]); ry=rx*np.interp(v,[0,.2,1],[.72,.80,.84]); A,V=np.meshgrid(a,v,indexing='ij'); RX=rx[None]; RY=ry[None]
     am=np.interp(v,[0,.05,.3,1],[.010,.018,.045,.13])[None]; w=np.sin(A*21+1.3*np.sin(A*3+1)+V*1.8)*.62+np.sin(A*37+2.1*np.sin(A*2)+V*2.6)*.38; sw=.10*V*V*np.sin(A*2+.6); r=1+am*w+sw

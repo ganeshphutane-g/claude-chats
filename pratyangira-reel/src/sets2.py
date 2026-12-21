@@ -113,7 +113,8 @@ def s5a(b):
         t=k/8; u=1-(1-t)**2.4; s.L(f'k{k}'); G=[]
         for i in range(n):
             p=st[i]*(1-u)+e[i]*u; dv=e[i]-st[i]; ax=np.arctan2(dv[1],dv[0]); roll=(1-u)*560*(1 if i%2 else -1); lift=.0065*abs(np.sin(np.radians(roll)))+(.020*(i%3)*(1-u)**2); G.append(geo.xf(cs[0 if up[i] else 1],rotm(rz=np.degrees(ax))@rotm(ry=roll)@rotm(rz=ro[i]),(p[0],p[1],.0125+lift),1.0))
-        pu({'shell':geo.join(G)})
+        pu({'shell':geo.join(G)}); ST.append(st*(1-u)+e*u)
+    s.pts(sh=np.concatenate([np.c_[q_,0*q_[:,:1]+.018] for q_ in ST]))
     leg('POINT',(-.255,.30,.27),2.6,'#ff9a40',.02,grp='lamp'); leg('POINT',(.27,-.40,.10),.55,'#ff9a40',.015,grp='lamp2'); leg('AREA',(.3,.6,1.4),7,'#ffd8a8',.35,(0,0,0),'key'); bl.world('#3a4470','#4a3828',strength=.25)
     s.cam((0,-.10,1.06),(0,.0,0),46); s._flush(); s.cur=None
     for k in range(9):

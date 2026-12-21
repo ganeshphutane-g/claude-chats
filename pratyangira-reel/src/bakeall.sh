@@ -5,3 +5,4 @@ for x in ${@:-sets:s1a sets:s1b sets2:s2a sets2:s2b sets2:s3a sets2:s3b sets2:s3
  f=${x%%:*}; n=${x##*:}; [ -e $D/done/$n ] && continue; s=$(date +%s)
  /tmp/claude-0/s/792872091202/scratchpad/venv/bin/python $f.py $n > $D/done/$n.log 2>&1 && touch $D/done/$n; echo "$n $(( $(date +%s)-s ))s $( [ -e $D/done/$n ] && echo ok || echo FAIL)"
 done
+[ -z "$1" ] && $(dirname "$(pwd)" >/dev/null; echo) /tmp/claude-0/s/792872091202/scratchpad/venv/bin/python sets4.py bake > $D/done/cs.log 2>&1
