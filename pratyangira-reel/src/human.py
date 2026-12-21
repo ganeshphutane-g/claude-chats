@@ -38,11 +38,15 @@ def hair(style,seed=0):
     def cap_(z0=-.05,off=.05,front=.55):
         f=lambda p:smax(ell(p,(0,.14,.24),(.80+off,.95+off,.92+off))-.012*np.sin(np.arctan2(p[...,0],p[...,1])*40+4*noise(p*2)),np.maximum(-(p[...,2]-(z0+np.clip(-p[...,1],0,1)*front*1.1)),-(p[...,1]+.62)*.8),.05); a,b=mesh(f,(-1.1,-1.1,-.9),(1.1,1.3,1.4),.02); return dict(V=a,F=b)
     if style=='short':          # young man, layered anime clumps from crown
-        G.append(cap_(-.28,.03,1.05)); cr=np.array([.05,.25,1.12])
-        for ring,(n,el0,el1,L) in enumerate(((34,.35,1.95,1.0),(26,.2,1.5,.9),(16,.1,1.0,.8))):
+        G.append(cap_(-.02,.03,1.0)); cr=np.array([.05,.25,1.12])
+        for ring,(n,el0,el1,L) in enumerate(((34,.35,1.62,1.0),(26,.2,1.4,.9),(16,.1,1.0,.8))):
             for i in range(n):
                 a=(i+rs.uniform(-.3,.3))/n*2*np.pi; e1=el1*(1 if np.cos(a)<.2 else .72); t=np.linspace(0,1,16); e=el0+(e1-el0)*t*L; R=1.06+.05*ring+.09*np.sin(t*np.pi)+.10*t**2*(1 if ring else .5); aa=a+.35*t*np.sin(a*2+1)+rs.uniform(-.1,.1)*t
                 P=np.stack([.80*R*np.sin(e)*np.sin(aa),.14-.94*R*np.sin(e)*np.cos(aa),.24+.92*R*np.cos(e)],1); G.append(clump(P,rs.uniform(.13,.19)))
+        for ring,(n,z0,z1,w) in enumerate(((17,.55,-.62,.10),(15,.80,-.30,.12),(13,.95,.05,.13))):   # tapered nape and sideburn layers
+            for i in range(n):
+                a=np.pi*(.42+1.16*(i+rs.uniform(-.3,.3))/(n-1)); t=np.linspace(0,1,16); z=z0+(z1*(1-.35*abs(np.sin(a)))-z0)*t; k=np.sqrt(np.clip(1-((z-.22)/.92)**2,.05,1)); tp=1.0-.16*np.clip((-z-.05)/.6,0,1); R=1.045+.035*ring+.02*np.sin(t*np.pi)
+                G.append(clump(np.stack([.77*R*k*tp*np.sin(a+.10*t*np.sin(i*3)),.14-.92*R*k*tp*np.cos(a+.10*t*np.sin(i*3)),z],1),w*rs.uniform(.85,1.15)))
     if style in('bun','bunwhite'):
         G.append(cap_(-.35,.03,1.25)); 
         for i in range(30):
@@ -91,7 +95,7 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
         z=(w-e) if (hzR if side=='R' else hzL) is None else np.array(hzR if side=='R' else hzL,float); return s,e,w,m,k,z
     for side in 'RL':
         s,e,w,m,k,z=lim(side); ps=handR if side=='R' else handL; pal=pR if side=='R' else pL
-        mm,Hf=body.arm(s,e,w,z,pal,ps,side=='L',r=(.048*k,.038*k,.036*k,.024*k),hs=.175*(1-.06*fem),h=.0055,thin=.95) if ps else (None,None); P.setdefault('_hand'+side,Hf)
+        mm,Hf=body.arm(s,e,w,z,pal,ps,side=='L',r=(.046*k,.036*k,.0335*k,.0235*k),hs=.186*(1-.06*fem),h=.0055,thin=.95) if ps else (None,None); P.setdefault('_hand'+side,Hf)
         if mm: put('skin',mm)
         if fem: put('gold',__import__('gold').bangle(w+(e-w)*.10,e-w,.034,.0035,5,2.4)) 
     che,pel,nek=j['che'],j['pel'],j['nek']; up=geo.norm(che-pel)
@@ -101,12 +105,12 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
         if fem: d=smin(d,ell(p,che+np.array([.075,-.085,.0]),(.075,.06,.07)),.04); d=smin(d,ell(p,che+np.array([-.075,-.085,.0]),(.075,.06,.07)),.04)
         return d-o
     LO=np.min([j[k] for k in j],0)-.30; HI=np.max([j[k] for k in j],0)+.30
-    def tl(p,side,o,upto=.55,k=1.0):
-        s,e=j['sh'+side],j['el'+side]; return cap(p,s,s+(e-s)*upto,.058*k+o,.056*k+o)
-    legs=lambda p,o=0:np.minimum(chain(p,[j['hiR'],j['knR'],j['anR']],[.095*st+o,.068+o,.050+o],.03),chain(p,[j['hiL'],j['knL'],j['anL']],[.095*st+o,.068+o,.050+o],.03))
+    def tl(p,side,o,upto=.62,k=1.0):
+        s,e=j['sh'+side],j['el'+side]; return cap(p,s,s+(e-s)*upto,.053*k+o,.055*k+o)
+    legs=lambda p,o=0:np.minimum(chain(p,[j['hiR'],j['knR'],j['anR']],[.086*st+o,.066+o,.050+o],.03),chain(p,[j['hiL'],j['knL'],j['anL']],[.086*st+o,.066+o,.050+o],.03))
     if outfit in('shirt','shirtdhoti','kurta'):
         def f(p):
-            d=smin(tors(p,.016),np.minimum(tl(p,'R',.012),tl(p,'L',.012)),.03); low=pel+up*(-.10 if outfit!='kurta' else -.32); ps=(p-low.astype(F))@up.astype(F); d=smin(d,ell(p,pel+up*-.02,(.150*st,.120*st,.12)),.05)
+            d=smin(tors(p,.016),np.minimum(tl(p,'R',.012),tl(p,'L',.012)),.03); low=pel+up*(-.10 if outfit!='kurta' else -.32); ps=(p-low.astype(F))@up.astype(F); d=smin(d,ell(p,pel+up*-.05,(.212*st,.158*st,.17)),.07)
             for S in 'RL':                                      # cut sleeve end clean
                 s,e=j['sh'+S],j['el'+S]
             d=d-fold(p,2,60,.0045)-fold(p,0,38,.0040,7); return smax(smax(d,-ps,.012),-(ell(p,nek+np.array([0,-.01,.03]),(.066,.070,.055))),.01)
@@ -126,6 +130,7 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
         if outfit=='saree': z=np.maximum(z,bt.astype(F))
         put('cloth2',dict(V=a,F=b,col=np.stack([z]*3,1)))
     if outfit in('saree',):
+        a,b=mesh(lambda p:np.maximum(tors(p,0),np.abs(p[...,2]-pel[2]-.10)-.14),LO,HI,h); put('skin',dict(V=a,F=b))
         f=lambda p:smax(smin(tors(p,.010),np.minimum(tl(p,'R',.006,.62,.85),tl(p,'L',.006,.62,.85)),.02),np.maximum(-((p-(pel+up*.17).astype(F))@up.astype(F)),-(ell(p,nek+np.array([0,.03,.01]),(.085,.095,.085)))),.01); a,b=mesh(f,LO,HI,h); put('cloth3',dict(V=a,F=b,col=np.zeros((len(a),3),F)))
         def pal(p):       # drape from right hip to left shoulder, falls behind
             q=p-che.astype(F); u=q[...,0]*.78-(q[...,2]+.02)*.62*np.where(q[...,1]<0.02,1,1)*-1*-1; d=tors(p,.022)-.008*np.sin(u*110+4*noise(p*5)); band=np.maximum(u-.075,-.155-u); return smax(d,np.maximum(band,-(p[...,2]-(pel[2]+.02))),.012)
@@ -151,7 +156,7 @@ def mats(bl,M,tag,skin='#a8693f',hair='#14100f',c1='#3f6fa8',c1b=None,c2='#2c2f3
     def cloth(n,a,b):
         return MM.silk(n+tag,a,b or a,zari) if n!='c2t' else None
     def plain(n,a,b): return S(n+tag,a,rough,color2=b or a,cscale=6,noise=(.10,14),sheen=.35,bump=[('noise',260,.12,.002)],spec=.25)
-    return dict(skin=S('sk'+tag,skin,.55,noise=(.06,9),sss=.12,sssc=(.6,.25,.12),spec=.4),hair=S('hr'+tag,hair,.42,bump=[('strand',20,.5,.01)],spec=.6,noise=(.2,4)),flower=S('jasm','#fff7e6',.6,sss=.2),
+    return dict(skin=S('sk'+tag,skin,.6,noise=(.06,9),sss=.08,sssc=(.6,.25,.12),spec=.4),hair=S('hr'+tag,hair,.42,bump=[('strand',20,.5,.01)],spec=.6,noise=(.2,4)),flower=S('jasm','#fff7e6',.6,sss=.2),
      cloth1=plain('c1',c1,c1b),cloth2=cloth('c2',c2,c2b),cloth3=cloth('c3',c3,None),bag=plain('bg',bag,None),zip=S('zip','#c9a24a',.3,1),shoe=S('shoe','#1c1512',.6),gold=S('gold','#f2c566',.26,1,noise=(.15,9)),
      e_white=S('ewh','#efe4d4',.15,coat=1),e_iris=S('eir','#1c0d06',.1,coat=1),e_glint=S('egl','#ffffff',.1,emit=4,emitc='#ffffff'))
 def put(bl,P,M,mw=None,base=30,skip=(),hide=False):

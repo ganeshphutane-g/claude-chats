@@ -13,22 +13,27 @@ def merge(*Ps):
     return {k:geo.join(x) for k,x in r.items()}
 # ---------- foliage
 _LT=np.array([(0,0,0),(.30,.24,.05),(.38,.58,.02),(.0,1.0,-.10),(-.38,.58,.02),(-.30,.24,.05),(0,.30,-.02),(0,.62,-.05)],float); _LF=np.array([(0,1,6,-1),(1,2,7,6),(2,3,7,-1),(3,4,7,-1),(4,5,6,7),(5,0,6,-1)])
-def leaves(C,D,Nn,s,w=1.0,rs=None):
+_PT=np.array([(0,0,0),(.24,.22,.03),(.46,.68,.09),(.0,.90,.02),(-.46,.68,.09),(-.24,.22,.03),(0,.30,-.02),(0,.62,-.03)],float)
+def leaves(C,D,Nn,s,w=1.0,rs=None,petal=False):
     """C centres, D growth dirs, Nn normals; vectorised leaf mesh, col = per leaf random tint"""
-    n=len(C); D=geo.norm(D); X=geo.norm(np.cross(D,Nn)); Nn=np.cross(X,D); s=np.broadcast_to(s,(n,)); V=C[:,None]+s[:,None,None]*(_LT[None,:,0:1]*w*X[:,None]+_LT[None,:,1:2]*D[:,None]+_LT[None,:,2:3]*Nn[:,None])
+    _LT=_PT if petal else globals()['_LT']; n=len(C); D=geo.norm(D); X=geo.norm(np.cross(D,Nn)); Nn=np.cross(X,D); s=np.broadcast_to(s,(n,)); V=C[:,None]+s[:,None,None]*(_LT[None,:,0:1]*w*X[:,None]+_LT[None,:,1:2]*D[:,None]+_LT[None,:,2:3]*Nn[:,None])
     Fc=np.where(_LF[None]>=0,_LF[None]+np.arange(n)[:,None,None]*8,-1).reshape(-1,4); r=(rs or np.random.RandomState(0)).rand(n,3); uv=np.tile(_LT[:,:2],(n,1))
     return dict(V=V.reshape(-1,3).astype(F),F=Fc.astype(np.int32),uv=uv.astype(F),col=np.repeat(r,8,0).astype(F))
 def tree(h=6,spread=3.0,seed=0,trunk=.28,nleaf=16000,leaf=.16,levels=4,fork=.35,droop=.3,leafw=.9,lean=(0,0)):
     rs=np.random.RandomState(seed); wood=[]; tips=[]
-    def grow(p,d,L,r,lv):
-        n=10; pts=[p]; dd=d
+    def grow(p,d,L,r,lv,weld=None):
+        n=10; pts=[p]; dd=d; d0=None if weld is None else weld[2]
         for i in range(n): dd=geo.norm(dd+rs.normal(0,.10,3)+np.array([0,0,.03 if lv>1 else 0])); pts.append(pts[-1]+dd*L/n)
-        pts=np.array(pts); r1=r*.62; rr=np.linspace(r,r1,n+1)*(1+(.5*np.exp(-np.arange(n+1)*.9) if lv==levels else 0)); wood.append(geo.tube(geo.spline(pts,24),np.interp(np.linspace(0,1,24),np.linspace(0,1,n+1),rr),12 if lv>1 else 6,groove=5 if lv>=levels-1 else 0,gd=.10))
+        pts=np.array(pts)
+        if d0 is not None: q=np.linspace(0,1,n+1)[:,None]; pts=pts+(d0-d)*L*.42*q*np.exp(-3.2*q)   # leave the parent smoothly
+        r1=r*.62; rr=np.linspace(r,r1,n+1)*(1+(.5*np.exp(-np.arange(n+1)*.9) if lv==levels else 0)); PT,RR=(pts,rr) if weld is None else (np.concatenate([weld[0],pts[1:]]),np.concatenate([weld[1],rr[1:]]))
         if lv<=2: tips.extend([(pts[i],dd,lv) for i in range(3,n+1)])
-        if lv==0: return
+        def emit():
+            m=len(PT)*2+4; q=np.linspace(0,1,m); wood.append(geo.tube(geo.spline(PT,m),np.interp(q,np.linspace(0,1,len(RR)),RR),16 if lv>1 else 6,groove=5 if len(PT)>25 else 0,gd=.10))
+        if lv==0: emit(); return
         k=rs.randint(3,5) if lv>1 else 3; ph=rs.uniform(0,6.28)
         for i in range(k):
-            a=ph+i/k*6.28+rs.uniform(-.4,.4); sp=rs.uniform(.45,.95)*spread/3.0; nd=geo.norm(dd*(1-.35*sp)+sp*np.array([np.cos(a),np.sin(a),rs.uniform(-.1,.35)])); at=pts[-1] if i<2 or lv==levels and False else pts[rs.randint(6,n)]; grow(at,nd,L*rs.uniform(.62,.82),r1*rs.uniform(.65,.85),lv-1)
+            a=ph+i/k*6.28+rs.uniform(-.4,.4); sp=rs.uniform(.45,.95)*spread/3.0; nd=geo.norm(dd*(1-.35*sp)+sp*np.array([np.cos(a),np.sin(a),rs.uniform(-.1,.35)])); at=pts[-1] if i<2 or lv==levels and False else pts[rs.randint(6,n)]; Lk=L*rs.uniform(.62,.82); rk=r1*(.93 if i==0 else rs.uniform(.65,.85)); grow(at,nd,Lk,rk,lv-1,(PT,RR,dd) if i==0 else None)
     grow(np.zeros(3),geo.norm(np.array([lean[0],lean[1],1.])),h*fork,trunk,levels)
     T=np.array([t[0] for t in tips]); TD=np.array([t[1] for t in tips]); i=rs.randint(0,len(T),nleaf); c=T[i]+rs.normal(0,.20*h/6*1.2,(nleaf,3)); cen=T.mean(0); out=geo.norm(c-cen); D=geo.norm(out*.8+TD[i]*.5+rs.normal(0,.5,(nleaf,3))+np.array([0,0,-droop])); Nn=geo.norm(out*.5+np.array([0,0,1.])+rs.normal(0,.45,(nleaf,3)))
     return dict(bark=geo.join(wood),leaf=leaves(c,D,Nn,leaf*rs.uniform(.7,1.25,nleaf),leafw,rs))
@@ -63,7 +68,10 @@ def diya(c=(0,0,0),s=.05):
 def kuthu(h=1.1,wicks=5):
     """standing brass lamp"""
     p=[(.26,0),(.27,.03),(.22,.06),(.12,.10),(.05,.16),(.035,.22),(.07,.27),(.035,.32),(.03,.45),(.065,.50),(.03,.55),(.028,.70),(.06,.74),(.03,.78),(.05,.84),(.19,.88),(.20,.91),(.18,.915),(.05,.895),(.03,.93),(.045,.97),(.02,1.0),(.035,1.03),(.004,1.10)]; k=h/1.1; q=[p[0]]
-    for a,b in zip(p[:-1],p[1:]): q+=[(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t) for t in np.linspace(0,1,5)[1:]]
+    Q_=np.array([p[0]]+list(p)+[p[-1]],float); q=[p[0]]
+    for i in range(1,len(Q_)-2):
+        a,b,c,d=Q_[i-1:i+3]
+        for t in np.linspace(0,1,9)[1:]: h_=t*t*(3-2*t); w_=.55*(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))+.45*(b+(c-b)*h_); q.append((max(w_[0],.003),w_[1]))
     m=geo.lathe([(a*k,b*k) for a,b in q],64); a=np.arange(wicks)/wicks*2*np.pi; F_=np.stack([.185*k*np.sin(a),-.185*k*np.cos(a),np.full(wicks,.915*k)],1); return dict(brass=m,wick=geo.balls(F_,.010*k,1)),F_
 def hanging_lamp(drop=1.6,s=1.0):
     P={}; z=0; add(P,'brass',geo.lathe([(.004*s,.42*s),(.03*s,.40*s),(.02*s,.30*s),(.05*s,.26*s),(.02*s,.20*s),(.03*s,.06*s),(.15*s,.03*s),(.16*s,.0),(.12*s,-.03*s),(.03*s,-.07*s),(.004*s,-.12*s)],48)); L=np.stack([0*np.linspace(0,1,60),0*np.linspace(0,1,60),np.linspace(.42*s,drop,60)],1); add(P,'brass',geo.beads(L,.011*s,2.2,1)); a=np.arange(5)/5*2*np.pi; W=np.stack([.15*s*np.sin(a),-.15*s*np.cos(a),0*a+.03*s],1); return done(P),W
@@ -130,7 +138,7 @@ def flowers(n,area,s=.022,seed=0,z=0):
     for j,nm in enumerate(('hibiscus','marigold','jasmine')):
         i=k==j; m=i.sum(); 
         if not m: continue
-        C=np.repeat(np.stack([x[i],y[i],0*x[i]+z+s*.2],1),6,0); a=np.tile(np.arange(6)/6*6.283,m)+np.repeat(rs.uniform(0,6,m),6); D=np.stack([np.cos(a),np.sin(a),.35+0*a],1); add(P,nm,leaves(C,D,np.stack([0*a,0*a,1+0*a],1),s*(1.5 if j==0 else 1.0),1.1,rs)); add(P,'marigold',geo.balls(np.stack([x[i],y[i],0*x[i]+z+s*.45],1),s*.22,1))
+        C=np.repeat(np.stack([x[i],y[i],0*x[i]+z+s*.2],1),6,0); a=np.tile(np.arange(6)/6*6.283,m)+np.repeat(rs.uniform(0,6,m),6); D=np.stack([np.cos(a),np.sin(a),.35+0*a],1); add(P,nm,leaves(C,D,np.stack([0*a,0*a,1+0*a],1),s*(1.45 if j==0 else 1.0),1.0,rs,True)); add(P,'marigold',geo.balls(np.stack([x[i],y[i],0*x[i]+z+s*.45],1),s*.22,1))
     return done(P)
 # ---------- modern props
 def scooter():

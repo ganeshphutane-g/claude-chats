@@ -176,3 +176,15 @@ def goddess(kind='idol',h=.018,open_=1.0,pedestal_=True,seed=3):
                     m2=place(m,H)
                 put(k,m2)
     return {k:geo.join(x) for k,x in P.items()}
+def standing_skirt(z0=-4.02,z1=-13.2):
+    """cosmic form: long pleated silk saree falling from the waist, with gold zari borders and a front pleat fan"""
+    na,nz=900,260; a=np.linspace(-np.pi,np.pi,na); v=np.linspace(0,1,nz); z=z0+(z1-z0)*v; rx=np.interp(v,[0,.035,.12,.24,.45,.70,1],[.98,1.10,1.40,1.50,1.42,1.55,2.25]); ry=rx*np.interp(v,[0,.2,1],[.72,.80,.84]); A,V=np.meshgrid(a,v,indexing='ij'); RX=rx[None]; RY=ry[None]
+    am=np.interp(v,[0,.05,.3,1],[.010,.018,.045,.13])[None]; w=np.sin(A*21+1.3*np.sin(A*3+1)+V*1.8)*.62+np.sin(A*37+2.1*np.sin(A*2)+V*2.6)*.38; sw=.10*V*V*np.sin(A*2+.6); r=1+am*w+sw
+    X=np.stack([RX*r*np.sin(A),-RY*r*np.cos(A)+.05,np.broadcast_to(z[None],A.shape)+.05*V*np.sin(A*21)],-1); m=geo.sheet(X); u=(A/np.pi*9)%1; q=(V*17+.5*np.floor(A/np.pi*9))%1; zz=((V>.905)&(V<.985)|(V>.875)&(V<.888)|(((u-.5)**2*1.0+(q-.5)**2*1.0)<.035)&(V>.10)&(V<.85)).astype(np.float32); m['col']=np.repeat(zz.reshape(-1,1),3,1).astype(np.float32)
+    # front pleats: a folded fan tucked at the waist
+    nb,nv=420,240; b=np.linspace(-1,1,nb); vv=np.linspace(.03,1,nv); B,VV=np.meshgrid(b,vv,indexing='ij'); W=np.interp(vv,[0,.1,.4,1],[.30,.36,.46,.86])[None]; d=np.interp(vv,[0,.1,1],[.05,.07,.17])[None]; tri=np.abs(((B*7.0+.25)%1)-.5)*2; f=np.interp(vv,v,ry)[None]
+    Y=-f*1.07-d*(.35+tri)*(1-.25*B**2)-.05; X2=np.stack([W*B+.05*np.sin(VV*5)*VV+.02*tri,Y,np.broadcast_to((z0+(z1-z0)*vv)[None],B.shape)],-1); n=geo.sheet(X2); z2=((np.abs(B)>.90)|(VV>.905)&(VV<.985)|(VV>.875)&(VV<.888)).astype(np.float32); n['col']=np.repeat(z2.reshape(-1,1),3,1).astype(np.float32)
+    # hanging waist sash ends and a jewelled hip belt
+    t=np.linspace(-np.pi*.98,np.pi*.98,240); belt=[geo.beads(np.stack([1.17*np.sin(t),-.90*np.cos(t)+.05,-4.42-.16*np.cos(t)-.0*t],1),.062),geo.beads(np.stack([1.36*np.sin(t),-1.08*np.cos(t)+.05,-4.82-.34*np.cos(t)**2*(np.cos(t)>0)],1),.045)]
+    dr=[geo.beads(np.stack([np.full(9,1.38*np.sin(q)),np.full(9,-1.13*np.cos(q)+.05),-4.86-.34*np.cos(q)**2-np.linspace(.05,.5,9)],1),np.linspace(.045,.075,9) if False else .05) for q in np.linspace(-1.25,1.25,13)]
+    return {'silk':geo.join([m,n]),'gold':geo.join(belt+dr)}

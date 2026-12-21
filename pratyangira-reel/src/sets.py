@@ -7,18 +7,22 @@ def new(name,**kw):
     global M; s=Set(name,**kw); M=pmats.all_(); return s
 def pu(p,t=(0,0,0),r=0,s=1,map=None,**k): return pmats.put(p,M,bl.M(t,P.rotm(rz=r),s),map=map,**k)
 def god(kind,t,s=1.0,r=0,who=None,rx=0,skip=(),eye=None):
-    m={k:v for k,v in G(kind).items() if k not in skip}; mm=mats.goddess(kind) if kind in('idol','cosmic') else divine.materials(bl,mats,kind); return mats.put(m,mm,bl.M(t,P.rotm(rx=rx,rz=r),s))
+    m={k:v for k,v in G(kind).items() if k not in skip}
+    if kind=='cosmic':
+        import body as B_
+        for k,v in B_.standing_skirt().items(): m[k]=geo.join([m[k],v])
+    mm=mats.goddess(kind) if kind in('idol','cosmic') else divine.materials(bl,mats,kind); return mats.put(m,mm,bl.M(t,P.rotm(rx=rx,rz=r),s))
 IDZ=7.42   # idol base offset in its own units
 def idol(t,s,r=0,**k): return god('idol',(t[0],t[1],t[2]+IDZ*s),s,r,**k)
 hump=lambda x,y:.05*np.sin(x*.9)*np.cos(y*.7)+.03*np.sin(x*2.3+y*1.7)
 # ------------- characters (locked looks)
-def gourish(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.72),'shirt','short',seed=2,**k),H.mats(bl,None,'g',skin='#a56a42',c1='#4f86c0',c1b='#3f74b0',c2='#2c2f3a'),bl.M(t,H.rotm(rz=r)),130)
-def mother(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.60),'saree','bun',fem=1,seed=3,**k),H.mats(bl,None,'m',skin='#a56a42',c2='#0f6a5a',c2b='#0a4f46',c3='#8a1226'),bl.M(t,H.rotm(rz=r)),150)
+def gourish(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.72),'shirt','short',seed=2,**k),H.mats(bl,None,'g',skin='#98694a',c1='#a9bfd2',c1b='#93acc4',c2='#2c2f3a'),bl.M(t,H.rotm(rz=r)),130)
+def mother(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.60),'saree','bun',fem=1,seed=3,**k),H.mats(bl,None,'m',skin='#98694a',c2='#0f6a5a',c2b='#0a4f46',c3='#8a1226'),bl.M(t,H.rotm(rz=r)),150)
 OLDJ=lambda:H.base_pose(1.62,hed=(0,-.09,1.505),nek=(0,-.04,1.37),che=(0,.0,1.20),shR=(-.155,-.02,1.31),shL=(.155,-.02,1.31))
-def oldman(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=4,**k),H.mats(bl,None,'o',skin='#8a5432',hair='#d9d6cf',c1='#efe7d6',c2='#f2ecdf'),bl.M(t,H.rotm(rz=r)),170)
-def father(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.70),'shirtdhoti','short',seed=6,stout=1.1,**k),H.mats(bl,None,'f',skin='#94603c',hair='#1e1a18',c1='#e8dfc8',c1b='#dcd0b4',c2='#efe8d8'),bl.M(t,H.rotm(rz=r)),190)
-def grandpa(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=7,**k),H.mats(bl,None,'gp',skin='#8a5836',hair='#e6e3dc',c1='#d8b060',c1b='#c89a48',c2='#f0e8d4'),bl.M(t,H.rotm(rz=r)),210)
-def grandma(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.52,hed=(0,-.05,1.60)),'saree','bun',fem=1,seed=8,**k),H.mats(bl,None,'gm',skin='#94603c',hair='#b8b4ae',c2='#7a2a5a',c2b='#5a1c44',c3='#d8a030'),bl.M(t,H.rotm(rz=r)),230)
+def oldman(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=4,**k),H.mats(bl,None,'o',skin='#7f5439',hair='#d9d6cf',c1='#efe7d6',c2='#f2ecdf'),bl.M(t,H.rotm(rz=r)),170)
+def father(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.70),'shirtdhoti','short',seed=6,stout=1.1,**k),H.mats(bl,None,'f',skin='#8a6044',hair='#1e1a18',c1='#e8dfc8',c1b='#dcd0b4',c2='#efe8d8'),bl.M(t,H.rotm(rz=r)),190)
+def grandpa(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=7,**k),H.mats(bl,None,'gp',skin='#80573e',hair='#e6e3dc',c1='#d8b060',c1b='#c89a48',c2='#f0e8d4'),bl.M(t,H.rotm(rz=r)),210)
+def grandma(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.52,hed=(0,-.03,1.436)),'saree','bun',fem=1,seed=8,**k),H.mats(bl,None,'gm',skin='#8a6044',hair='#b8b4ae',c2='#7a2a5a',c2b='#5a1c44',c3='#d8a030'),bl.M(t,H.rotm(rz=r)),230)
 PRAY=lambda h=1.65:H.base_pose(h,elR=(-.23*h/1.7,-.09,1.12*h/1.7),elL=(.23*h/1.7,-.09,1.12*h/1.7),wrR=(-.03,-.23,1.22*h/1.7),wrL=(.03,-.23,1.22*h/1.7))
 def pray(kind,t,r=0,h=1.65,c=('#b03060','#8a2048','#e0a030'),seed=0):
     J=PRAY(h); kw=dict(handR='namaste',handL='namaste',hzR=(0,-.35,1),hzL=(0,-.35,1),pR=(1,0,0),pL=(-1,0,0),seed=seed)
@@ -44,11 +48,11 @@ def treeline(seed=0,near=5.5,ys=range(3,60,5),dark=True):
     rs2=np.random.RandomState(seed+4); [pu({'leafd' if dark else 'leaf':P.bush((0,0,.2),.9,1500,.16,i)},(s*(near-1.3+rs2.uniform(0,1.6)),y,0),0,rs2.uniform(.7,1.4)) for i,y in enumerate(range(2,40,3)) for s in(-1,1)]
 # =================== SETS
 def s1a(b):
-    s=new('s1a'); s.L('mid'); road(); treeline(1); pu(P.epole(),(3.7,9,0)); pu(P.epole(),(3.9,26,0)); [pu({'pole':P.wire((3.7+x,9,6.6),(3.9+x,26,6.6))}) for x in(-.8,-.4,.4,.8)]; [pu({'pole':P.wire((3.7+x,9,6.6),(3.4+x,-9,6.6))}) for x in(-.8,-.4,.4,.8)]
-    pu(P.lamp_post(5.4),(3.2,13,0)); s.L('old'); J=OLDJ(); J.update(wrR=np.array((-.30,-.12,.98)),elR=np.array((-.25,.02,1.10))); oldman(J,(-.35,9.0,0),180,handR='fist',hzR=(0,-1,0),pR=(1,0,0)); pu({'pole':geo.tube([(-.05,9.12,0),(-.05,9.10,1.12)],.016,8)})
+    s=new('s1a'); s.L('mid'); road(); treeline(1,7.4); pu(P.epole(),(3.7,9,0)); pu(P.epole(),(3.9,26,0)); [pu({'pole':P.wire((3.7+x,9,6.6),(3.9+x,26,6.6))}) for x in(-.8,-.4,.4,.8)]; [pu({'pole':P.wire((3.7+x,9,6.6),(3.4+x,-9,6.6))}) for x in(-.8,-.4,.4,.8)]
+    pu(P.lamp_post(4.9),(2.75,7.2,0)); s.L('old'); J=OLDJ(); J.update(wrR=np.array((-.30,-.12,.98)),elR=np.array((-.25,.02,1.10))); oldman(J,(-.35,9.0,0),180,handR='fist',hzR=(0,-1,0),pR=(1,0,0)); pu({'pole':geo.tube([(-.05,9.12,0),(-.05,9.10,1.12)],.016,8)})
     s.L('bag'); pu(P.cloth_bag(0.0,h=.007),(-.42,3.9,0),18,1.25); s.L('hero'); rider((.42,0,0),180)
     s.L('fg'); pu({'grass':P.grass(260,(-1.6,-.75,-3.1,-2.2),.55,3)}); pu({'grass':P.grass(200,(1.15,1.9,-3.1,-2.3),.5,4)})
-    bl.world('#1a2c5a','#22365f',strength=.32,ground='#0a1020'); bl.light('SUN',(0,0,10),.8,'#8fb0ff',.03,(4,5,-10),'moon'); bl.light('POINT',(2.15,13,5.2),1500,'#ff9a3a',.15,grp='lamp'); bl.light('SPOT',(.42,.55,1.05),700,'#ffe2a8',.05,(.0,7,.1),'head',58,blend=.7); bl.light('AREA',(-2.6,-2.6,2.6),45,'#7f9cff',1.2,(.4,0,1.1),'rim'); bl.light('AREA',(2.0,3.2,2.4),60,'#ffb060',.8,(.4,.2,1.2),'lamp')
+    bl.world('#1a2c5a','#22365f',strength=.32,ground='#0a1020'); bl.light('SUN',(0,0,10),.8,'#8fb0ff',.03,(4,5,-10),'moon'); bl.light('POINT',(1.70,7.2,4.72),520,'#ff9a3a',.15,grp='lamp'); bl.light('SPOT',(.42,.55,1.05),700,'#ffe2a8',.05,(.0,7,.1),'head',58,blend=.7); bl.light('AREA',(-2.6,-2.6,2.6),45,'#7f9cff',1.2,(.4,0,1.1),'rim'); bl.light('AREA',(2.0,3.2,2.4),60,'#ffb060',.8,(.4,.2,1.2),'lamp')
     bl.light('POINT',(-.42,3.8,.7),30,'#ffb040',.12,grp='magic')
     s.cam((.05,-4.4,1.75),(-.05,5,1.25),30); s.bake(b,spp=48)
 BAGN=14
