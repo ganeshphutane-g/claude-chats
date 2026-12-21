@@ -75,7 +75,15 @@ def s3a(b):
     day(4.2,(-3.8,-5.5,-5.2)); leg('AREA',(0,-7,3),70,'#fff0d0',2,(0,0,1.5),'fill'); s.cam((0,-5.6,1.65),(0,5,2.1),29); s.bake(b,spp=40)
 def jacktree(t,seed=11,nl=15000):
     T=P.tree(7.0,3.4,seed,trunk=.42,nleaf=nl,leaf=.16,leafw=1.0); pu(T,t,0); rs=np.random.RandomState(seed); 
-    for i in range(9): a=rs.uniform(-2.6,-.5); z=rs.uniform(1.15,2.5); r=.40; J,st=P.jackfruit((t[0]+r*np.cos(a)*1.02,t[1]+r*np.sin(a),t[2]+z),rs.uniform(.13,.20),rs); pu({'jack':J,'stem':st})
+    V=T['bark']['V']; got=[]
+    for i in range(400):   # fruit hangs from real bark: pick a point on the camera side, stalk grows out of it
+        z=rs.uniform(1.55,3.0); q=V[np.abs(V[:,2]-z)<.05]; q=q[np.hypot(q[:,0],q[:,1])<1.0]
+        if len(q)<8 or len(got)>=8: continue
+        m=q.mean(0); b=q[rs.randint(len(q))]; o=geo.norm((b-m)*[1,1,0]); sz=rs.uniform(.13,.19)
+        if o[1]>-.25: continue
+        c=b+o*(sz*.95)+np.array([0,0,-.16])
+        if any(np.linalg.norm((c-g)*[1,1,.72])<1.12*(sz+w) for g,w in got): continue
+        got.append((c,sz)); J,_=P.jackfruit(c+np.array(t),sz,rs); st=geo.tube(geo.spline([b-o*.05+[0,0,.03],b+o*sz*.5+[0,0,.05],c+[0,0,.05],c+[0,0,-.04]],14)+np.array(t),.021,7); pu({'jack':J,'stem':st})
 def s3b(b):
     s=new('s3b',os_=1.24); s.L('mid'); gground(gr=13000); orchard(7,3.2,range(6,34,5)); s.L('tree'); jacktree((.25,1.35,0)); s.L('shr'); pu(P.shrineM(1.12),(-.1,-.15,.42)); pu({'leaf':P.bush((1.75,.5,.1),.45,1500,.11,3)}); pu({'leaf':P.bush((-1.7,.8,.1),.5,1500,.11,4)}); pu({'grass':P.grass(900,(-2,2,-1.9,-1.1),.16,3,hg)}); s.pts(diya=[(x*1.12-.1,-.15-.53*1.12,.42-.13*1.12) for x in(-.35,0,.35)])
     s.L('fg'); rs=np.random.RandomState(5); br=geo.spline([(-1.5,-2.9,2.75),(-.9,-2.95,2.55),(-.3,-3.0,2.62)],30); i=rs.randint(2,30,130); pu({'bark':geo.tube(br,np.linspace(.03,.008,30),8),'leaf':P.leaves(br[i]+rs.normal(0,.06,(130,3)),np.stack([rs.normal(.2,.6,130),rs.normal(0,.6,130),rs.normal(-.45,.4,130)],1),np.stack([rs.normal(0,.4,130),0*i-.6,1+0*i],1),rs.uniform(.12,.2,130),.8,rs)})
