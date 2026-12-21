@@ -4,7 +4,7 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene
     s.render.engine='CYCLES'; s.cycles.device='CPU'; s.render.threads_mode='FIXED'; s.render.threads=4
     w=bpy.data.worlds.new('W'); s.world=w; w.use_nodes=True; return s
-MATS={}
+EMGRP={}
 def lin(h):
     if isinstance(h,str):
         h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in(0,2,4)]; return tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c)
@@ -93,6 +93,9 @@ def add(name,m,material=None,smooth=True,sharp=None,pass_index=0,hide_cam=False,
     if material: me.materials.append(material)
     o.pass_index=pass_index
     if hide_cam: o.visible_camera=False
+    if material:
+        pn=[n for n in material.node_tree.nodes if n.type=='BSDF_PRINCIPLED']
+        if pn and (pn[0].inputs['Emission Strength'].default_value>0 or pn[0].inputs['Emission Strength'].is_linked): g_=EMGRP.get(material.name,'emit'); group(g_); o.lightgroup=g_
     if mw is not None:
         import mathutils; o.matrix_world=mathutils.Matrix(np.asarray(mw).tolist())
     return o

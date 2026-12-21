@@ -66,6 +66,8 @@ def sharabha():
     t=np.linspace(-1,1,40); P0=np.stack([.32*np.sin(t*2.2),np.full(40,-.86),1.95-.32*np.cos(t*2.2)],1); put('moon',geo.tube(P0,.085*np.cos(t*np.pi/2)**.7+.004,12,.5,up=(0,-1,0)))
     a,b=mesh(mtorso,(-2.2,-1.3,-5.3),(2.2,1.1,-.6),.026); put('skin',dict(V=a,F=b))
     f=lambda p:smin(chain(mx(p),[(.6,.1,-4.4),(1.35,-.7,-5.9),(1.15,.35,-7.3),(1.3,-.15,-8.3)],[.95,.72,.36,.24],.25),ell(p,(0,.3,-4.8),(1.2,.9,.8)),.3); a,b=mesh(f,(-2.6,-1.8,-8.8),(2.6,1.5,-3.8),.03); put('skin',dict(V=a,F=b))
+    hipc=lambda p:smax(np.minimum(f(p),mtorso(p))-.07-.03*np.sin(np.arctan2(p[...,0],-p[...,1])*30+p[...,2]*2.5),np.maximum(p[...,2]+4.15,-(p[...,2]+6.25-.45*np.abs(p[...,0])+.15*np.sin(p[...,0]*5))),.05); a,b=mesh(hipc,(-2.8,-2.1,-6.8),(2.8,1.7,-3.9),.03); zz=((a[:,2]>-4.42)|(a[:,2]<-6.05+.45*np.abs(a[:,0])-.15*np.sin(a[:,0]*5))).astype(F); put('silkY',dict(V=a,F=b,col=np.stack([zz]*3,1)))
+    sash=lambda n:0
     for s in(-1,1):
         T,Nn=talon((s*1.3,-.2,-8.35),1.25); put('skin',T); put('ivory',Nn); w,bn=wing(s,9.5,1.0,5+s); put('wingR' if s>0 else 'wingL',geo.xf(w,None,(s*.9,.75,-2.2))); put('skin',geo.xf(bn,None,(s*.9,.75,-2.2)))
         m,H=body.arm((s*1.55,.05,-1.85),(s*2.5,-.2,-3.0),(s*2.9,-1.4,-2.0),(s*.3,-.7,.8),(-s*.3,-1,-.3),'claw' if 'claw' in body.POSE else 'cup',s>0,h=.026,r=(.44,.34,.33,.18),hs=1.25,thin=1.15); put('skin',m); put('gold',gold.bangle((s*2.02,-.07,-2.4),(s*.95,-.25,-1.15),.46,.055,3)); put('gold',gold.bangle((s*2.84,-1.2,-2.16),(s*.4,-1.2,1.0),.26,.045,3))
@@ -74,18 +76,21 @@ def sharabha():
     # tail feathers
     for i in range(13): x=(i-6)/6; put('wingL' if x<0 else 'wingR',feather((x*.5,1.0,-5.0),(x*.9,.25,-1),4.2*(1-.25*abs(x)),.36,(0,-1,0),curve=.05*x))
     return {k:geo.join(x) for k,x in P.items()}
+def _grow(V,k=1.55):
+    V=np.array(V,F); s=np.where(V[:,:1]<0,-1,1); c=np.concatenate([s*1.15,0*s-.1,0*s+1.7],1); w=np.clip((V[:,2:3]-1.0)/1.0,0,1); w=w*w*(3-2*w); return (V+(V-c)*(k-1)*w).astype(F)
 def gandaberunda():
     P={}; put=lambda k,m:P.setdefault(k,[]).append(m)
     def f(p):
         q=mx(p); d=ell(q,(0,0,-1.6),(1.15,.85,1.75)); d=smin(d,chain(q,[(.25,0,-.3),(.85,-.05,.9),(1.05,-.1,1.9),(1.35,-.15,2.35)],[.72,.50,.40,.42],.3),.4); d=smin(d,ell(q,(1.5,-.15,2.42),(.50,.42,.42)),.2); d=smin(d,cap(q,(.55,0,-2.8),(.95,-.1,-3.9),.55,.26),.3)
         return d-.035*np.maximum(np.sin(p[...,2]*11+np.cos(p[...,0]*9)*1.6),0)*(1 if True else 0)
-    a,b=mesh(f,(-2.4,-1.3,-4.6),(2.4,1.3,3.2),.026); put('plume',dict(V=a,F=b))
+    a,b=mesh(f,(-2.4,-1.3,-4.6),(2.4,1.3,3.2),.026); HD=lambda V,s=None:_grow(V); put('plume',dict(V=_grow(a),F=b))
     for s in(-1,1):
         def bk(p,s=s):
-            q=p*v(s,1,1); d=chain(q,[(1.85,-.15,2.50),(2.30,-.15,2.42),(2.58,-.15,2.12),(2.52,-.15,1.86)],[.27,.21,.12,.02],.08); d=smin(d,chain(q,[(1.80,-.15,2.18),(2.15,-.15,2.05),(2.32,-.15,2.02)],[.16,.10,.03],.05),.02); return d
-        lo=(min(1.4*s,2.9*s),-.6,1.6); hi=(max(1.4*s,2.9*s),.3,2.95); a,b=mesh(bk,lo,hi,.016); put('gold',dict(V=a,F=b))
-        put('iris',geo.balls([(s*1.72,-.55,2.58)],.085,3)); put('pupil',geo.balls([(s*1.735,-.63,2.58)],.036,2)); put('gold',geo.tube(geo.spline([(s*1.48,-.50,2.80),(s*1.75,-.54,2.76),(s*1.98,-.42,2.62)],16),.05,8))
+            q=p*v(s,1,1); d=chain(q,[(1.85,-.25,2.50),(2.30,-.45,2.42),(2.55,-.60,2.12),(2.48,-.60,1.86)],[.27,.21,.12,.02],.08); d=smin(d,chain(q,[(1.80,-.25,2.18),(2.15,-.42,2.05),(2.32,-.50,2.02)],[.16,.10,.03],.05),.02); return d
+        lo=(min(1.4*s,2.9*s),-1.0,1.6); hi=(max(1.4*s,2.9*s),.3,2.95); a,b=mesh(bk,lo,hi,.016); put('ivory',dict(V=_grow(a),F=b)); _p=put; put=lambda k,m:_p(k,dict(m,V=_grow(m['V'])))
+        put('iris',geo.balls([(s*1.60,-.56,2.56)],.115,3)); put('pupil',geo.balls([(s*1.63,-.665,2.56)],.045,2)); put('gold',geo.tube(geo.spline([(s*1.48,-.50,2.80),(s*1.75,-.54,2.76),(s*1.98,-.42,2.62)],16),.05,8))
         c,g=gold.crown(h=1.25,r=.36,nu=300); R=rotm(ry=-18*s); put('gold',geo.xf(c,R,(s*1.42,-.12,2.72))); put('ruby',geo.xf(gold.gems_mesh([(x,z*.5) for x,z in g]),R,(s*1.42,-.12,2.72)))
+        put=_p
         for i in range(8): put('wingR',feather((s*(1.0+.02*i),.15,2.7-.32*i),(-s*.9,.5,.35-.1*i),.95,.16,(0,-1,.2)))
         w,bn=wing(s,8.6,1.05,30+s); put('wingR' if s>0 else 'wingL',geo.xf(w,None,(s*.6,.35,-.5))); put('plume',geo.xf(bn,None,(s*.6,.35,-.5))); T,Nn=talon((s*1.0,-.15,-4.05),1.1); put('gold',T); put('iron',Nn)
         n=gold.bangle((s*.62,-.02,.45),(s*.45,0,1),.66,.05,3); put('gold',n)
@@ -98,9 +103,9 @@ def wingmat(bl,name,root,mid,tip,emit=0,emitc=None):
     return bl.mat(name,mid,.38,spec=.5,build=b,bump=[('weave',6,.25,.02)],sheen=.2)
 def materials(bl,mats,who):
     if who.startswith('nara'):
-        M=mats.goddess('gold',eye=6 if who=='nara_rage' else .6,skin='#b5742c',mark='#f0cf95'); M['iris']=bl.mat('iris_'+who,'#ff7a10',.2,emit=6 if who=='nara_rage' else .4,emitc='#ff5a08'); M['silkY']=mats.silk('silkY','#f0a50c','#c87806','#b01018'); M['marigold']=bl.mat('marig','#ff8a08',.6,bump=[('voronoi',18,.8,.05)])
+        M=mats.goddess('gold',eye=6 if who=='nara_rage' else .6,skin='#b5742c',mark='#f0cf95'); M['iris']=bl.mat('iris_'+who,'#ff7a10',.2,emit=6 if who=='nara_rage' else .4,emitc='#ff5a08'); M['lids']=bl.mat('lidg','#8f5a22',.5); M['silkY']=mats.silk('silkY','#f0a50c','#c87806','#b01018'); M['marigold']=bl.mat('marig','#ff8a08',.6,bump=[('voronoi',18,.8,.05)])
     elif who=='sharabha':
-        M=mats.goddess('ash',eye=8,skin='#8d93b8',mark='#dfe3f5'); M['mane']=bl.mat('mane_sh','#2a1a2c',.5,color2='#7a4a6a',cscale=1.2,bump=[('strand',26,.6,.05)]); M['moon']=bl.mat('moon','#eaf2ff',.3,emit=4,emitc='#cfe2ff'); M['wingL']=wingmat(bl,'wShul','#1c2a6a','#3f74e0','#cfeaff',1.6); M['wingR']=wingmat(bl,'wPrat','#4a0712','#d0281a','#ffc04a',1.6)
+        M=mats.goddess('ash',eye=8,skin='#8d93b8',mark='#dfe3f5'); M['mane']=bl.mat('mane_sh','#2a1a2c',.5,color2='#7a4a6a',cscale=1.2,bump=[('strand',26,.6,.05)]); M['silkY']=mats.silk('silkSh','#8a0f1e','#5a0814'); M['moon']=bl.mat('moon','#eaf2ff',.3,emit=4,emitc='#cfe2ff'); M['wingL']=wingmat(bl,'wShul','#1c2a6a','#3f74e0','#cfeaff',1.6); M['wingR']=wingmat(bl,'wPrat','#4a0712','#d0281a','#ffc04a',1.6)
     else:
-        M=mats.goddess('gold',eye=8,skin='#b5742c'); M['plume']=bl.mat('plume','#c06a14',.4,color2='#f0b040',cscale=1.6,sheen=.3); M['wingL']=wingmat(bl,'wG','#6a2008','#e08a1c','#ffe08a',1.0); M['wingR']=M['wingL']
+        M=mats.goddess('gold',eye=8,skin='#b5742c'); M['plume']=bl.mat('plume','#a03a0c',.4,color2='#e09028',cscale=1.6,sheen=.3); M['wingL']=wingmat(bl,'wG','#3a0d04','#b04a0c','#ffd070',.8); M['wingR']=M['wingL']
     return M

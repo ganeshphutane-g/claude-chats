@@ -116,7 +116,8 @@ def build(open_=1.0,h=.012,mane_kw={},calm=0.0,eye3=True):
         for i,(x,z) in enumerate([(.27,-.17),(.36,-.16),(.30,-.25),(.40,-.24),(.34,-.30)]):
             t=np.linspace(0,1,24)[:,None]; P=np.array([s*x,-1.33+.6*(x-.2),z])+t*np.array([s*(.62+.1*(i%2)),-.10,.10-.07*i])+t**2*np.array([s*.15,.25,-.22]); W.append(geo.tube(P,.0085*(1-t[:,0]*.9),6))
     m['whisk']=geo.join(W); 
-    if open_>0: m['teeth']=teeth(open_); m['tongue']=tongue(open_); m.update(eyes()); m['mane']=mane(**mane_kw)
+    if open_>0: m['teeth']=teeth(open_); m['tongue']=tongue(open_)
+    m.update(eyes()); m['mane']=mane(**mane_kw)
     if not eye3: [m.pop(k) for k in('eye3','iris3','rim3')]
     if open_==0: m['head']['col'][:,1]=1; m['head']['col'][:,0]=1; m['head']['col'][:,2]=np.maximum(m['head']['col'][:,2],.15)
     return m
