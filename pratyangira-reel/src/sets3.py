@@ -31,7 +31,7 @@ def s6a(b):
     s=new('s6a',os_=1.3,scale=.95); s.L('mid'); pu({'asphalt':P.terrain(-14,14,-1.5,2.2,lambda x,y:.015*np.sin(x*3)*np.cos(y*2)-.02*y*y*.2,240,60)}); [pu({'line':P.terrain(x,x+1.3,.42,.52,lambda a,c:0*a+.012,4,3)}) for x in np.arange(-13,13,2.8)]
     pu({'ground':P.terrain(-26,26,2.1,60,lambda x,y:.04+hump(x,y)+.02*np.clip(y-3,0,3),160,160)}); pu({'ground':P.terrain(-14,14,-6,-1.4,lambda x,y:.03+.5*hump(x,y),120,60)}); pu({'grass':P.grass(9000,(-9,9,2.2,9),.26,2,lambda x,y:.04+hump(x,y))}); pu({'grass':P.grass(2600,(-4,4,-3.2,-1.6),.20,3,lambda x,y:.03+.5*hump(x,y))}); pu({'dry':P.fallen(300,(-6,6,-2,4),.08,1,lambda x,y:0*x+.03)})
     T=[P.tree(6+i,3,20+i,nleaf=9000,leaf=.20) for i in range(3)]; [pu(T[i%3],(x,y,0),i*70) for i,(x,y) in enumerate(((-4.6,7),(4.4,9),(-9,12),(8.5,13),(.6,22),(-5,24),(6,27)))]; [pu(P.palm(9.5,i),(x,y,0),i*50) for i,(x,y) in enumerate(((2.6,13),(-2.4,17),(-7,19)))]; [pu({'leafd':P.bush((x,30,0),3,1200,.5,i)}) for i,x in enumerate(np.arange(-20,21,3.6))]; [pu(P.epole(),(x,4.6,0),90) for x in(-7,7)]; [pu({'pole':P.wire((-7,4.6+a,6.6),(7,4.6+a,6.6),.5)}) for a in(-.8,-.4,.4,.8)]
-    s.L('hero'); rider((-.62,.25,0),90,headR=(0,0,0))
+    s.L('hero'); H.NOSE=.42; rider((-.62,.25,0),90,headR=(0,0,-6),face=.8); H.NOSE=1.0
     s.L('body'); J=OLDJ(); oldman(J,(1.02,-.10,0),-82,handR=None,face=.45); pu(P.cloth_bag(0,h=.007),(1.22,-.40,.44),80,.95)
     n=20
     for k in range(n):

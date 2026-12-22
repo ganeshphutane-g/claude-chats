@@ -2,6 +2,7 @@
 import numpy as np, geo, body
 from sdf import *
 HU=.121   # head unit
+NOSE=1.0  # nose projection; profile shots use a shorter one
 def base_pose(h=1.70,**kw):
     k=h/1.70; J=dict(pel=(0,0,.95),che=(0,.0,1.28),nek=(0,.02,1.46),hed=(0,-.01,1.615),shR=(-.165,.01,1.395),shL=(.165,.01,1.395),elR=(-.25,.03,1.13),elL=(.25,.03,1.13),wrR=(-.26,-.06,.88),wrL=(.26,-.06,.88),hiR=(-.09,0,.92),hiL=(.09,0,.92),knR=(-.10,-.02,.50),knL=(.10,-.02,.50),anR=(-.10,.03,.08),anL=(.10,.03,.08))
     J={a:np.array(b,float)*k for a,b in J.items()}
@@ -15,8 +16,9 @@ def head_core(face=None,old=0.0,fem=0.0):
         d=smin(d,ell(q,(.42,-.50,-.18),(.20,.24,.16)),.18)                    # cheekbone
         d=smin(d,cap(q,(0,.15,-.6),(0,.28,-1.7),.42-.07*fem,.46-.08*fem),.14)
         d=smin(d,smax(ell(q,(.80,.10,.0),(.07,.17,.26),rotm(rz=-20)),-ell(q,(.87,.06,.02),(.05,.10,.17),rotm(rz=-20)),.03),.04)   # ear
-        d=smin(d,chain(q,[(0,-.80,.16),(0,-.95,-.05),(0,-1.08,-.24)],[.085,.10,.115],.04),.10); d=smin(d,ell(q,(.10,-.93,-.27),(.085,.10,.07)),.05)
-        d=smax(d,-ell(q,(.055,-.99,-.345),(.035,.05,.02)),.02)
+        N=NOSE; d=smin(d,chain(q,[(0,-.80,.16),(0,-.80-.15*N,-.05),(0,-.80-.28*N,-.24)],[.085,.10,.115],.04),.10); d=smin(d,ell(q,(.10,-.80-.13*N,-.27),(.085,.10,.07)),.05)
+        if N<1: d=smin(d,ell(q,(0,-.76,-.34),(.13,.12,.16)),.06)          # philtrum, closes the step under the nose
+        d=smax(d,-ell(q,(.055,-.80-.19*N,-.345),(.035,.05,.02)),.02)
         if face is not None:
             o=face
             d=smin(d,chain(q,[(.09,-.80,.30),(.30,-.80,.36),(.54,-.62,.29)],[.05,.07,.045],.05),.09)
