@@ -56,7 +56,7 @@ def s1a(x,t,u,d):
     if m>0:       # the old man dissolves into lamp-lit mist
         q=PR[:260]; g=ramp(t,1.3,3.1); P=np.stack([-.35+(q[:,0]-.5)*(.5+1.6*g*q[:,3]),np.full(260,9.),.1+1.5*q[:,1]+1.1*g*q[:,2]],1); s=c.proj(P); c.sprites(np.stack([s[:,0],s[:,1],( .0011+.0030*q[:,4]**2)],1),np.c_[np.tile((1,.70,.36),(260,1)),.60*m*(.5+.5*np.sin(t*6+q[:,5]*9))],np.tile([.5,0,0,1],(260,1)))
     c.fog(t,(.055,.062,.095),.50+.35*m,(.30,.38,.44,.60),2.2,.05)
-    c.layer(x.p('s1a_bag'),dict(amb=1,moon=1.1,lamp=fk,head=.62,magic=.10+.55*ramp(t,2.0,3.2)),t); c.layer(x.p('s1a_hero'),dict(amb=1.1,moon=1.1,lamp=fk,head=1,rim=1.1,emit=.7),t,blur=5*ramp(t,2.1,3.1)); c.layer(x.p('s1a_fg'),dict(amb=1,moon=1,lamp=1,rim=.6),t,blur=13,sway=(.012,1.3,1)); motes(c,t,30,(.7,.8,1),.10,(.0015,.004)); return dict(vig=.62,bloom=.5,fade=ease(t/.45),sat=1.02)
+    c.layer(x.p('s1a_bag'),dict(amb=1,moon=1.1,lamp=fk,head=.62,magic=.10+.55*ramp(t,2.0,3.2)),t); c.layer(x.p('s1a_hero'),dict(amb=1.1,moon=1.1,lamp=fk,head=1,rim=1.1,emit=.7),t,blur=5*ramp(t,2.1,3.1)); c.layer(x.p('s1a_fg'),dict(amb=1,moon=1,lamp=1,rim=.6),t,blur=13,sway=(.012,1.3,1)); motes(c,t,30,(.7,.8,1),.10,(.0015,.004)); return dict(vig=.62,bloom=.5,fade=.42+.58*ease(t/.35),sat=1.02)
 def s1b(x,t,u,d):
     c=x.c; p=x.p('s1b_gr'); c.setcam(p,(.03*(1-u),-.02*u,-.05-.24*eio(u)),(-1.0*u,0,.8*(1-u)),1.06); c.sky(t,**NIGHT,hor=.80,cloud=.5); o=eio(min(t/1.45,1)); g=ramp(t,.25,1.7); fk=FK(t,3,.10); fog=(.030,.042,.085,.8)
     c.layer(p,dict(amb=1.2,moon=1.2,lamp=1.1,front=.8,inner=.8*g),t,blur=6,fog=fog,fogr=(4,9)); c.glow([(0,.1,.28)],.55,(1,.55,.18),.16*g*fk)

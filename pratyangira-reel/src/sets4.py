@@ -21,12 +21,12 @@ def compose(out):
     def put(n,cx,by,h,e=1.0,W_=dict(key=1,rim=.9,rim2=.9,amb=1,emit=.8)):
         d=np.load(PLD+f'cs_{n}.npz',allow_pickle=True); c=sum(d['g_'+str(g)].astype('f4')*W_.get(str(g),1) for g in d['groups'])*e; a=d['alpha'].astype('f4'); k=h/a.shape[0]; c=T(c/np.maximum(a,.02)[...,None]); q=lambda m:cv2.resize(m,None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC); c=q(c*a[...,None]); a=q(a)[...,None]; hh,ww=a.shape[:2]; x0,y0=int(cx-ww/2),int(by-hh); X0,Y0=max(x0,0),max(y0,0); X1,Y1=min(x0+ww,W),min(y0+hh,Ht); s=np.s_[Y0-y0:Y1-y0,X0-x0:X1-x0]; C[Y0:Y1,X0:X1]=C[Y0:Y1,X0:X1]*(1-a[s])+c[s]
     put('idolF',520,1290,1130); put('idolQ',1240,1290,1080); put('idolC',1860,1230,1040); put('cosmic',2530,1290,1130)
-    for n,cx,h,by in(('nara_rage',430,980,2330),('nara_calm',1060,980,2330),('sharabha',1790,900,2230),('ganda',2560,860,2280)): put(n,cx,by,h)
+    for n,cx,h,by in(('nara_rage',430,980,2330),('nara_calm',1060,980,2330),('sharabha',1735,840,2240),('ganda',2590,800,2270)): put(n,cx,by,h)
     for i,n in enumerate(('gou','gouB','old','oldB','mot','fat','gra','gur')): put(n,215+i*367,3420+(-120 if n=='gur' else 0),1050 if n!='gur' else 880)
     im=Image.fromarray((np.clip(C,0,1)*255).astype('u1')); D=ImageDraw.Draw(im); cz=ImageFont.truetype(FD+'Cinzel.ttf',74); cz.set_variation_by_axes([800]); p=lambda s:ImageFont.truetype(FD+'Poppins-Medium.ttf',s); D.text((W/2,60),'CHARACTER SHEET',font=cz,fill=(255,214,140),anchor='mm')
     L=lambda cx,yy,a,b='':(D.text((cx,yy),a,font=p(30),fill=(255,226,176),anchor='mm'),D.text((cx,yy+36),b,font=p(22),fill=(190,170,150),anchor='mm'))
     L(520,1330,'Pratyangira, idol form','lion face, red eyes, gold crown, silk saree'); L(1240,1330,'Three quarter view'); L(1860,1330,'Face lock','never tiger, never human nose'); L(2530,1330,'Cosmic form','sixteen armed, weapons, standing')
-    L(430,2350,'Narasimha, rage','no gore'); L(1060,2350,'Narasimha, calm','eyes closed'); L(1790,2350,'Sharabha','one cool wing, one fire wing'); L(2560,2350,'Gandaberunda','two headed, gold and fire')
+    L(430,2350,'Narasimha, rage','no gore'); L(1060,2350,'Narasimha, calm','eyes closed'); L(1735,2350,'Sharabha','one cool wing, one fire wing'); L(2590,2350,'Gandaberunda','two headed, gold and fire')
     for i,(a,b) in enumerate((('Gourish','the grandson'),('Gourish','back, school bag'),('The old man','front'),('The old man','back, as he vanishes'),('Mother',''),('Father',''),('Grandfather',''),('Guru, Palakkad',''))): L(215+i*367,3425,a,b)
     im.save(out)
 if __name__=='__main__': bakeall() if sys.argv[1]=='bake' else compose(sys.argv[2])
