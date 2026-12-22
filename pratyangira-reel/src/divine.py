@@ -65,14 +65,14 @@ def sharabha():
     put('mane',geo.lathe([(.75,.95),(.72,1.25),(.62,1.5),(.70,1.7),(.55,2.05),(.30,2.3),(.02,2.42)],96,lambda A,t,z:.05*np.sin(A*14+z*9),60)); put('gold',geo.beads(np.stack([.76*np.sin(np.linspace(0,6.28,100)),.10-.80*np.cos(np.linspace(0,6.28,100)),np.full(100,.98)],1),.05)); put('gold',geo.beads(np.stack([.70*np.sin(np.linspace(0,6.28,100)),-.70*np.cos(np.linspace(0,6.28,100)),np.full(100,1.5)],1),.045))
     t=np.linspace(-1,1,40); P0=np.stack([.32*np.sin(t*2.2),np.full(40,-.86),1.95-.32*np.cos(t*2.2)],1); put('moon',geo.tube(P0,.085*np.cos(t*np.pi/2)**.7+.004,12,.5,up=(0,-1,0)))
     a,b=mesh(mtorso,(-2.2,-1.3,-5.3),(2.2,1.1,-.6),.026); put('skin',dict(V=a,F=b))
-    f=lambda p:smin(chain(mx(p),[(.6,.1,-4.4),(1.35,-.7,-5.9),(1.15,.35,-7.3),(1.3,-.15,-8.3)],[.95,.72,.36,.24],.25),ell(p,(0,.3,-4.8),(1.2,.9,.8)),.3); a,b=mesh(f,(-2.6,-1.8,-8.8),(2.6,1.5,-3.8),.03); put('skin',dict(V=a,F=b))
-    hipc=lambda p:smax(np.minimum(f(p),mtorso(p))-.07-.03*np.sin(np.arctan2(p[...,0],-p[...,1])*30+p[...,2]*2.5),np.maximum(p[...,2]+4.15,-(p[...,2]+6.25-.45*np.abs(p[...,0])+.15*np.sin(p[...,0]*5))),.05); a,b=mesh(hipc,(-2.8,-2.1,-6.8),(2.8,1.7,-3.9),.03); zz=((a[:,2]>-4.42)|(a[:,2]<-6.05+.45*np.abs(a[:,0])-.15*np.sin(a[:,0]*5))).astype(F); put('silkY',dict(V=a,F=b,col=np.stack([zz]*3,1)))
+    f=lambda p:smin(chain(mx(p),[(.5,.1,-4.95),(1.08,-.50,-6.1),(1.02,.28,-7.35),(1.3,-.15,-8.3)],[.78,.62,.36,.25],.3),ell(p,(0,.3,-4.8),(1.2,.9,.8)),.3); a,b=mesh(f,(-2.6,-1.8,-8.8),(2.6,1.5,-3.8),.03); put('skin',dict(V=a,F=b))
+    hipc=lambda p:smax(np.minimum(f(p),mtorso(p))-.07-.03*np.sin(np.arctan2(p[...,0],-p[...,1])*30+p[...,2]*2.5),np.maximum(p[...,2]+3.98,-(p[...,2]+6.75-.42*np.abs(p[...,0])+.12*np.sin(p[...,0]*5))),.05); a,b=mesh(hipc,(-2.8,-2.1,-7.2),(2.8,1.7,-3.8),.03); zz=((a[:,2]>-4.25)|(a[:,2]<-6.53+.42*np.abs(a[:,0])-.12*np.sin(a[:,0]*5))).astype(F); put('silkY',dict(V=a,F=b,col=np.stack([zz]*3,1)))
     sash=lambda n:0
     for s in(-1,1):
         T,Nn=talon((s*1.3,-.2,-8.35),1.25); put('skin',T); put('ivory',Nn); w,bn=wing(s,9.5,1.0,5+s); put('wingR' if s>0 else 'wingL',geo.xf(w,None,(s*.9,.75,-2.2))); put('skin',geo.xf(bn,None,(s*.9,.75,-2.2)))
-        m,H=body.arm((s*1.55,.05,-1.85),(s*2.5,-.2,-3.0),(s*2.9,-1.4,-2.0),(s*.3,-.7,.8),(-s*.3,-1,-.3),'claw' if 'claw' in body.POSE else 'cup',s>0,h=.026,r=(.44,.34,.33,.18),hs=1.25,thin=1.15); put('skin',m); put('gold',gold.bangle((s*2.02,-.07,-2.4),(s*.95,-.25,-1.15),.46,.055,3)); put('gold',gold.bangle((s*2.84,-1.2,-2.16),(s*.4,-1.2,1.0),.26,.045,3))
+        m,H=body.arm((s*1.55,.05,-1.85),(s*2.75,.0,-3.1),(s*3.35,-1.2,-1.95),(s*.12,-.12,1),(-s*.10,-1,-.05),'open',s>0,h=.026,r=(.50,.38,.35,.20),hs=1.30,thin=1.15); put('skin',m); put('gold',gold.bangle((s*2.12,.03,-2.44),(s*1.2,-.05,-1.25),.50,.06,3)); put('gold',gold.bangle((s*3.27,-1.04,-2.10),(s*.6,-1.2,1.15),.27,.05,3))
     for w,dr,z0,r,pn,ps in((.8,.5,-1.35,.05,0,0),(1.05,1.2,-1.5,.05,1,.2)): n,x=neck(mtorso,w,dr,z0,r,pn,ps); put('gold',n); put('ruby',gold.gems_mesh(x)) if x else None
-    a=np.linspace(0,2*np.pi,160); put('gold',geo.beads(np.stack([1.12*np.sin(a),.06-.84*np.cos(a),0*a-4.25],1),.07))
+    a=np.linspace(0,2*np.pi,160); [put('gold',G_) for G_ in [geo.beads(np.stack([(1.10-.02*k)*np.sin(a),.06-.86*np.cos(a),0*a-4.0-.17*k],1),.08) for k in(0,1)]]; put('gold',geo.balls([(0,-.90,-4.08)],.26,3,(1,.45,1))); put('ruby',geo.balls([(0,-1.0,-4.08)],.13,3,(1,.6,1)))
     # tail feathers
     for i in range(13): x=(i-6)/6; put('wingL' if x<0 else 'wingR',feather((x*.5,1.0,-5.0),(x*.9,.25,-1),4.2*(1-.25*abs(x)),.36,(0,-1,0),curve=.05*x))
     return {k:geo.join(x) for k,x in P.items()}
@@ -119,7 +119,7 @@ def materials(bl,mats,who):
     if who.startswith('nara'):
         M=mats.goddess('gold',eye=6 if who=='nara_rage' else .6,skin='#b5742c',mark='#f0cf95'); M['iris']=bl.mat('iris_'+who,'#ff7a10',.2,emit=6 if who=='nara_rage' else .4,emitc='#ff5a08'); M['lids']=bl.mat('lidg','#8f5a22',.5); M['silkY']=mats.silk('silkY','#f0a50c','#c87806','#b01018'); M['marigold']=bl.mat('marig','#ff8a08',.6,bump=[('voronoi',18,.8,.05)])
     elif who=='sharabha':
-        M=mats.goddess('ash',eye=8,skin='#8d93b8',mark='#dfe3f5'); M['mane']=bl.mat('mane_sh','#2a1a2c',.5,color2='#7a4a6a',cscale=1.2,bump=[('strand',26,.6,.05)]); M['silkY']=mats.silk('silkSh','#8a0f1e','#5a0814'); M['moon']=bl.mat('moon','#eaf2ff',.3,emit=4,emitc='#cfe2ff'); M['wingL']=wingmat(bl,'wShul','#1c2a6a','#3f74e0','#cfeaff',1.6); M['wingR']=wingmat(bl,'wPrat','#4a0712','#d0281a','#ffc04a',1.6)
+        M=mats.goddess('ash',eye=8,skin='#34498c',mark='#8fa8ec'); M['mane']=bl.mat('mane_sh','#5a2408',.5,color2='#d08a30',cscale=1.2,bump=[('strand',26,.6,.05)]); M['silkY']=mats.silk('silkSh','#8a0f1e','#5a0814'); M['moon']=bl.mat('moon','#eaf2ff',.3,emit=4,emitc='#cfe2ff'); M['wingL']=wingmat(bl,'wShul','#1c2a6a','#3f74e0','#cfeaff',1.6); M['wingR']=wingmat(bl,'wPrat','#4a0712','#d0281a','#ffc04a',1.6)
     else:
         M=mats.goddess('gold',eye=8,skin='#b5742c'); M['plume']=bl.mat('plume','#a03a0c',.4,color2='#e09028',cscale=1.6,sheen=.3); M['wingL']=wingmat(bl,'wG','#3a0d04','#b04a0c','#ffd070',.8); M['wingR']=M['wingL']; M['coat']=wingmat(bl,'wGc','#4a1206','#a8420c','#f0a83a',.10); M['eye']=bl.mat('eyeG','#e8930c',.12,emit=.5,emitc='#ff8a10'); M['iris']=bl.mat('irisG','#8a1404',.12,emit=.6,emitc='#ff2a08')
     return M
