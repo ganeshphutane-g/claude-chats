@@ -183,10 +183,10 @@ def s10c(x,t,u,d):
     embers(c,t,P+np.array([0,-.05,.2]),120,2.4,1.5,.22,size=.0036); return dict(bloom=.66,vig=.60)
 def s10d(x,t,u,d):
     """homa fire to goddess eyes"""
-    c=x.c; e=ease(u); W,q=sanct(x,'s11f',t,(-.06+.05*e,.03,.02-.30*e),(-1.1-.3*e,0,0),1.05,blurb=7,fgblur=9,godw=1.0); E=[(-.0588,-.115+.40-.40+.0,1.794),(.0588,-.115,1.794)]; g=x.pts('s11f'); eyes(c,_ey(),.55+.35*math.sin(t*2),t,.030); k=1-ramp(u,.15,.75)
+    c=x.c; e=ease(u); W,q=sanct(x,'s11f',t,(-.06+.05*e,.03,.02-.30*e),(-1.1-.3*e,0,0),1.05,blurb=7,fgblur=9,godw=1.0); eyes(c,_ey(),.55+.35*math.sin(t*2),t,.030); k=1-ramp(u,.15,.75)
     for i in range(5): c.flame([(-.34+.17*i,-.62,1.10-.42*(1-k))],.62+.10*math.sin(i*2),t+i*2.3,i*1.9,True,.95*(.25+.75*k),w=.19)
     embers(c,t,(0,-.5,1.15),110,2.2,.9,.42,size=.0040); c.fog(t,(.30,.13,.05),.55,(-.2,.0,.12,.32),1.8,.10,3); return dict(bloom=.68,vig=.58)
-IDS=.163; _ey=lambda:[(sx*.36*IDS,.40-.95*IDS,.545+(7.42+.25)*IDS) for sx in(-1,1)]
+IDS=.163; _ey=lambda:[(sx*.335*IDS,.242,1.811) for sx in(-1,1)]
 # =====================================================================  11
 def s11a(x,t,u,d):
     c=x.c; p=x.p('s11a_mid'); q=x.pts('s11a'); e=ease(u*.85+.1); c.setcam(p,(-.02+.02*e,.0,.02-.30*e),(.3,0,0),1.03+.09*e); c.sky(t,**DUSK,hor=.43,cloud=.9,stars=.7,scale=1.6); fog=(.24,.11,.12,.66); c.layer(x.p('s11a_sky'),dict(amb=1.1,emit=1.0,dusk=.9),t,fog=(.30,.14,.15,.55),fogr=(60,60)); [c.fog(t,(.245,.115,.125),1.6,(.33,.42,.47,.60),1.2,.02,z_) for z_ in(5,17,29,41)]; c.layer(p,dict(amb=1.15,dusk=1.15,lamp=FK(t,1,.05),emit=.5),t,sway=(.0006,1.1,1),fog=fog,fogr=(12,34)); [c.glow([l],.9,(1,.55,.18),.50) for l in q['lamp']]; c.fog(t,(.20,.11,.12),.55,(.28,.36,.44,.58),2.2,.05); leaves(c,t,9,v=(.12,-.09)); return dict(bloom=.52,vig=.58)
