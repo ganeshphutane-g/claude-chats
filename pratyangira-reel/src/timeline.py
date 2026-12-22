@@ -12,7 +12,16 @@ SCRIPT="""An old man vanished in Turahalli. He left a goddess in a bag. This is 
 def words():
     w=json.load(open(os.path.join(os.path.dirname(__file__),'../audio/vo_words.json'))); sc=SCRIPT.split(); assert len(w)==len(sc),(len(w),len(sc)); return [(b,T(a[1]),T(a[2])) for a,b in zip(w,sc)]
 WEAK=set('a an the in to of was is how had as his her for by on and who this it were be not or'.split())
-def captions(maxc=27,maxw=6):
+def captions(**k):
+    """captions respect hard cuts: a finished phrase never hangs over the next picture, a new one never flashes before its own"""
+    r=[list(c) for c in _phrases(**k)]
+    for n,b,_ in SHOTS[1:]:
+        if n in XF: continue
+        for c in r:
+            if c[0]<b<c[1] and b-c[0]<.06: c[0]=b
+            elif c[0]<b<c[1] and c[1]-b<.4 and b-c[2][-1][1]>=.2: c[1]=b
+    return [tuple(c) for c in r]
+def _phrases(maxc=27,maxw=6):
     """phrase captions: optimal split of every clause, never ending on a weak word if avoidable"""
     W=words(); cl=[]; cur=[]
     for x in W:
