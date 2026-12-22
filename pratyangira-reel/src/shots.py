@@ -47,9 +47,9 @@ GOLD=dict(top=(.14,.24,.52),mid=(1.25,.62,.26),bot=(1.0,.55,.28),cl1=(1.6,.85,.4
 DUSK=dict(top=(.025,.04,.15),mid=(.62,.22,.16),bot=(.35,.14,.12),cl1=(.85,.32,.20),cl2=(.10,.08,.20))
 # =====================================================================  1
 def s1a(x,t,u,d):
-    c=x.c; p=x.p('s1a_mid'); z=-1.05*eio(u*.96)-.10*u; k=.010*math.sin(t*1.7)*(1-u); c.setcam(p,(-.18*ease(u)+k*.3,.02*math.sin(t*2.1)-.10*ease(u),z),(1.2*ease(u),-1.0*ease(u),0),1.0+.18*eio(u)); fk=FK(t,1,.10)*(1 if not(1.55<t<1.63 or 1.72<t<1.77) else .35)
+    c=x.c; p=x.p('s1a_mid'); z=-.40*eio(u*.96)-.05*u; k=.010*math.sin(t*1.7)*(1-u); c.setcam(p,(-.06*ease(u)+k*.3,.01*math.sin(t*2.1)-.04*ease(u),z),(1.6*ease(u),-1.6*ease(u),0),1.0+.32*eio(u)); fk=FK(t,1,.10)*(1 if not(1.55<t<1.63 or 1.72<t<1.77) else .35)
     c.sky(t,**NIGHT,hor=.46,cloud=.85,stars=1.1,moon=(.235,.905,.028,0),moonc=(.62,.68,.85)); fog=(.030,.042,.085,.88); w=dict(amb=1.1,moon=1.2,lamp=fk,head=1,rim=0,emit=.5)
-    c.layer(p,w,t,sway=(.0035,1.1,1),fog=fog,fogr=(9,26)); c.glow([(1.70,7.2,4.80)],.9,(1,.55,.18),.55*fk); c.glow([(1.70,7.2,4.75)],2.6,(1,.45,.12),.10*fk)
+    c.layer(p,w,t,sway=(.0008,1.1,1),fog=fog,fogr=(9,26)); c.glow([(1.70,7.2,4.80)],.9,(1,.55,.18),.55*fk); c.glow([(1.70,7.2,4.75)],2.6,(1,.45,.12),.10*fk)
     vis=1-ramp(t,1.35,2.35); bl=9*ramp(t,1.4,2.3)
     if vis>0: c.layer(x.p('s1a_old'),dict(amb=1,moon=1,lamp=fk,head=.9),t,op=vis**1.4,blur=bl,fog=fog,fogr=(9,26),off=(0,.05*ramp(t,1.3,2.4),0))
     m=ramp(t,1.25,1.9)*(1-ramp(t,2.3,3.2))
