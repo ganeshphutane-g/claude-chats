@@ -33,10 +33,10 @@ def s6a(b):
     T=[P.tree(6+i,3,20+i,nleaf=9000,leaf=.20) for i in range(3)]; [pu(T[i%3],(x,y,0),i*70) for i,(x,y) in enumerate(((-4.6,7),(4.4,9),(-9,12),(8.5,13),(.6,22),(-5,24),(6,27)))]; [pu(P.palm(9.5,i),(x,y,0),i*50) for i,(x,y) in enumerate(((2.6,13),(-2.4,17),(-7,19)))]; [pu({'leafd':P.bush((x,30,0),3,1200,.5,i)}) for i,x in enumerate(np.arange(-20,21,3.6))]; [pu(P.epole(),(x,4.6,0),90) for x in(-7,7)]; [pu({'pole':P.wire((-7,4.6+a,6.6),(7,4.6+a,6.6),.5)}) for a in(-.8,-.4,.4,.8)]
     s.L('hero'); rider((-.62,.25,0),90,headR=(0,0,0))
     s.L('body'); J=OLDJ(); oldman(J,(1.02,-.10,0),-82,handR=None,face=.45); pu(P.cloth_bag(0,h=.007),(1.22,-.40,.44),80,.95)
-    n=7
+    n=20
     for k in range(n):
-        u=k/(n-1); u=u*u*(3-2*u); s.L(f'a{k}'); el=A((-.25,-.02,1.08))*(1-u)+A((-.27,-.25,1.26))*u; wr=A((-.27,-.08,.86))*(1-u)+A((-.24,-.50,1.33))*u; z=A((0,-.15,-1))*(1-u)+A((.05,-1,.18))*u
-        arms2('old',(-.155,-.02,1.31),el,wr,z,(1,0,0) if u<.5 else (.9,0,.4),'relax',skin='#7f5439',t=(1.02,-.10,0),r=-82)
+        u=k/(n-1); s.L(f'a{k}'); el=A((-.25,-.02,1.08))*(1-u)+A((-.27,-.25,1.26))*u; wr=A((-.27,-.08,.86))*(1-u)+A((-.24,-.50,1.33))*u; z=A((0,-.15,-1))*(1-u)+A((.05,-1,.18))*u
+        arms2('old',(-.155,-.02,1.31),el,wr,z,(1-.1*u,0,.4*u),'relax',skin='#7f5439',t=(1.02,-.10,0),r=-82)
     s.hold={f'a{k}':['body'] for k in range(n)}; s.pts(sun=(0,40,6)); bl.world('#6a8ad0','#ffc890',strength=.7,ground='#6a5030'); leg('SUN',(0,0,20),4.6,'#ffb468',.02,(-2.2,-5.5,-2.5),'sun'); leg('AREA',(-1,-7,3),110,'#a8c0ff',2.5,(0,0,1),'fill'); s.cam((.05,-6.3,1.25),(.08,0,1.42),40); states(s,b,'a',n,spp=40)
 def s6b(b):
     """bus stand, bag left behind"""
@@ -48,9 +48,9 @@ def roomwall(col='wall'):
     pu({col:bx((0,2.2,.9),(3.6,.05,2.2))}); pu({'trimr':bx((0,2.13,-.15),(3.6,.02,.60))}); pu({'floor':P.terrain(-3.6,3.6,-3,2.2,lambda x,y:0*x-.75,4,4)})
     pu({'woodd':geo.join([bx((-1.05,2.10,.95),(.50,.04,.035)),bx((-1.05,2.02,.92),(.48,.12,.012))])}); K,F_=P.kuthu(.30,5); pu(K,(-1.2,2.02,.935)); pu({'brass':geo.xf(P.kalasha(.16),None,(-.86,2.02,.935))}); pu(Q.calendar(.34,.50),(.95,2.13,1.05)); return F_+np.array([-1.2,2.02,.935])
 def s6c(b):
-    s=new('s6c',os_=1.22); s.L('mid'); K=roomwall('wallg'); pu({'floor':P.terrain(-4,4,.2,2.6,lambda x,y:0*x-.75,8,8)}); pu({'woodd':bx((0,2.02,-.38),(4,.04,.40))}); s.L('mom'); mother(H.base_pose(1.60,elR=(-.325,-.19,1.15),elL=(.325,-.19,1.15)),t=(0,.62,-.75),r=0,handR=None,handL=None); s.L('tab'); pu({'woodd':bx((0,.05,-.03),(1.5,.52,.03))}); n=8
+    s=new('s6c',os_=1.22); s.L('mid'); K=roomwall('wallg'); pu({'floor':P.terrain(-4,4,.2,2.6,lambda x,y:0*x-.75,8,8)}); pu({'woodd':bx((0,2.02,-.38),(4,.04,.40))}); s.L('mom'); mother(H.base_pose(1.60,elR=(-.325,-.19,1.15),elL=(.325,-.19,1.15)),t=(0,.62,-.75),r=0,handR=None,handL=None); s.L('tab'); pu({'woodd':bx((0,.05,-.03),(1.5,.52,.03))}); n=22
     for k in range(n):
-        u=k/(n-1); u=u*u*(3-2*u); s.L(f'b{k}'); pu(P.cloth_bag(u,h=.0042,drop=.17*u),(0,0,0)); idol((0,0,.035),.0355) if k>=2 else None
+        u=k/(n-1); s.L(f'b{k}'); pu(P.cloth_bag(u,h=.0042,drop=.17*u),(0,0,0)); idol((0,0,.035),.0355) if u>=.12 else None
         x=.125+.095*u; z=.425-.17*u; W=lambda sg:A((sg*x,.10-.02*u,z+.095)); E_=lambda sg:A((sg*(.31+.03*u),.43,.40)); Z=lambda sg:A((-sg*.10,-.75,-.62))
         arms2('mom',(-.150,.62,.555),E_(-1),W(-1),Z(-1),(.75,-.1,-.5),'cup',(.150,.62,.555),E_(1),W(1),Z(1),(-.75,-.1,-.5),'cup',.80,True); l=leg('POINT',(0,-.02,.33-.02*u),1.6*u*u,'#ffb648',.05,grp='inner'); l['f']=k; l.visible_glossy=False
     s.hold={f'b{k}':['mom'] for k in range(n)}; s.pts(k=K); leg('AREA',(-1.4,-.7,1.5),16,'#ffd9a8',.5,(0,0,.25),'key'); leg('AREA',(1.4,1.2,1.4),16,'#8fa8ff',.5,(0,.2,.4),'rim'); leg('POINT',(-1.2,1.85,1.35),6,'#ff9a40',.05,grp='lamp'); bl.world('#4a4a68','#7a5a40',strength=.30); s.cam((0,-1.30,.61),(0,.10,.198),56)
@@ -93,7 +93,7 @@ def s7b(b):
     s=new('s7b',os_=1.24); import bpy; s.L('t'); pu({'woodd':P.terrain(-1.2,1.2,-1.2,1.2,lambda x,y:.0008*np.sin(x*60+3*np.sin(y*3)),200,60)}); N_,pic=Q.newspaper(); pu({k:geo.join(x) for k,x in N_.items()}); 
     im=bpy.data.images.load(SS.S+'half.png'); m=bpy.data.materials.new('pic'); m.use_nodes=True; g=bl.N(m.node_tree); p=[n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; tx=g('ShaderNodeTexImage',{'Vector':g('ShaderNodeUVMap',uv_map='UVMap').outputs[0]}); tx.image=im; g.l.new(bl.mixc(g,.88,(*bl.lin('#d8cfb8'),1),tx.outputs[0],'MULTIPLY'),p.inputs['Base Color']); p.inputs['Roughness'].default_value=.9; p.inputs['Specular IOR Level'].default_value=.1
     X=np.stack(np.meshgrid(np.linspace(.035,.325,30),np.linspace(-.185,.183,30),indexing='ij'),-1); bl.add('pic',geo.sheet(np.concatenate([X,0*X[...,:1]+.0054],-1)),m,pass_index=70); pu({'brass':geo.xf(geo.lathe([(.001,0),(.038,0),(.040,.006),(.034,.075),(.043,.084),(.040,.084),(.031,.074),(.001,.01)],60),None,(-.02,.36,0))}); pu({'oil':geo.xf(geo.lathe([(.001,.066),(.031,.066)],30),None,(-.02,.36,0))})
-    n=10
+    n=18
     for k in range(n):
         u=k/(n-1); s.L(f'k{k}'); W,H_=.36,.52; U,V_=np.meshgrid(np.linspace(0,1,50),np.linspace(-H_/2,H_/2,40),indexing='ij'); th0=np.pi*u; bend=1.1*np.sin(np.pi*u); th=th0-bend*(U)*1.0+.18*np.sin(np.pi*u)*V_/H_; dx=np.cumsum(np.cos(th),0)*W/50; dz=np.cumsum(np.sin(th),0)*W/50; X3=np.stack([dx,V_,np.maximum(dz,0)+.0068],-1); pu({'news':geo.sheet(X3)})
         T_=Q.scribble(.02,W-.01,-.24,.06,44,0,21,cols=3); T2=Q.scribble(.02,W-.01,.10,.24,16,0,22,cols=2); I=geo.join([T_,T2,Q.scribble(.02,W-.01,.068,.094,1,0,3,head=True)]); Vt=I['V'].copy(); uu=np.clip(Vt[:,0]/W*49,0,48.99); i0=uu.astype(int); f=uu-i0; j0=np.clip(((Vt[:,1]+H_/2)/H_*39).round().astype(int),0,39); pos=X3[i0,j0]*(1-f)[:,None]+X3[np.minimum(i0+1,49),j0]*f[:,None]; tg=geo.norm(X3[np.minimum(i0+1,49),j0]-X3[i0,j0]); nn=np.stack([-tg[:,2],0*f,tg[:,0]],1); 
@@ -125,9 +125,9 @@ def s8a(b):
     for f,x,y,r in((mother,-.62,-2.02,166),(father,.64,-2.0,194)): f(SIT(**pr),(x,y,0),r,sit=True,**kw)
     s.pts(k=a,h=h,eyes=(0,-.1,1.05)); glights(); leg('POINT',(0,-1.25,.35),1.5,'#ffb040',.08,grp='magic').visible_glossy=False; s.cam((0,-4.35,1.35),(0,0,.98),41); s.bake(b,spp=48)
 def s8b(b):
-    s=new('s8b',os_=1.24); a,h=groom(s); s.L('guru'); guru((0,.05,.10),handR=None,face=.40); n=9
+    s=new('s8b',os_=1.24); a,h=groom(s); s.L('guru'); guru((0,.05,.10),handR=None,face=.40); n=18
     for k in range(n):
-        u=k/(n-1); u=u*u*(3-2*u); s.L(f'a{k}'); el=A((-.30,-.08,.36))*(1-u)+A((-.285,-.17,.37))*u; wr=A((-.27,-.34,.24))*(1-u)+A((-.205,-.36,.60))*u+A((0,-.10,0))*np.sin(np.pi*u); z=A((0,-1,-.15))*(1-u)+A((.03,-.12,1))*u; pal=A((0,0,1.))*(1-u)+A((.15,-1,.0))*u; arms2('guru',(-.19,0,.63),el,wr,z,pal,'relax' if u<.35 else 'open',skin='#96684a',t=(0,.05,.10))
+        u=k/(n-1); s.L(f'a{k}'); el=A((-.30,-.08,.36))*(1-u)+A((-.285,-.17,.37))*u; wr=A((-.27,-.34,.24))*(1-u)+A((-.205,-.36,.60))*u+A((0,-.10,0))*np.sin(np.pi*u); z=A((0,-1,-.15))*(1-u)+A((.03,-.12,1))*u; pal=A((0,0,1.))*(1-u)+A((.15,-1,.0))*u; arms2('guru',(-.19,0,.63),el,wr,z,pal,'open',skin='#96684a',t=(0,.05,.10))
     s.pts(k=a,h=h,eyes=(0,-.1,.95)); s.hold={f'a{k}':['guru'] for k in range(n)}; glights(); leg('AREA',(.5,-1.3,.35),4,'#ffb050',.3,(0,0,.9),'magic'); s.cam((.03,-1.62,.98),(-.02,0,.90),56); states(s,b,'a',n,spp=44)
 def s8d(b):
     """family reaction, underlit by the covered idol"""
