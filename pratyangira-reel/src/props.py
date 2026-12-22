@@ -133,12 +133,27 @@ def chillies(n,r=.35,hgt=.22,seed=0,s=.075):
         q=np.sqrt(rs.uniform(0,1)); a=rs.uniform(0,6.28); z=hgt*(1-q**1.6)*rs.uniform(.82,1.05); c=np.array([q*r*np.cos(a),q*r*np.sin(a),z+.01]); b=rs.uniform(0,6.28); d=np.array([np.cos(b),np.sin(b),rs.uniform(-.35,.35)]); d/=np.linalg.norm(d); sd=np.cross(d,(0,0,1.)); L=s*rs.uniform(.8,1.3); t=np.linspace(0,1,12); cv=rs.uniform(-.35,.35); P=c+d*((t-.5)*L)[:,None]+sd*(cv*L*(t-.5)**2)[:,None]+np.array([0,0,1.])*(.10*L*np.sin(t*7+i))[:,None]*.3; m=geo.tube(P,L*.115*np.sqrt(np.clip(1-t**2.2,0,1))*(1+.10*np.sin(t*24+i))+.0006,8,.8); m['col']=np.repeat(rs.rand(1,3),len(m['V']),0).astype(F); G.append(m); S.append(geo.tube([P[0],P[0]-d*L*.26+np.array([0,0,.05*L])],L*.028,5))
     return dict(chilli=geo.join(G),stalk=geo.join(S))
 def plate(r=.3): return dict(brass=geo.lathe([(.001,.0),(r*.8,.0),(r*.95,.025),(r,.045),(r*.985,.05),(r*.93,.032),(r*.78,.010),(.001,.010)],80))
+def petals(C,D,Nn,s,w,cup=.25,ruf=.0,tip=.55,nu=7,nv=8,rs=None):
+    """curved petals as real sheets. C base, D growth dir, Nn face normal; tip = roundness of the end"""
+    n=len(C); D=geo.norm(D); X=geo.norm(np.cross(D,Nn)); Nn=np.cross(X,D); s=np.broadcast_to(s,(n,)); rs=rs or np.random.RandomState(0)
+    u,v_=np.meshgrid(np.linspace(-1,1,nu),np.linspace(0,1,nv),indexing='ij'); wd=(.16+.84*np.sin(np.pi*np.clip(v_*.62+.02,0,1))**1.1)*np.sqrt(np.clip(1-np.clip((v_-tip)/(1.001-tip),0,1)**2.4,0,1)); ph=rs.uniform(0,6.28,(n,1,1))
+    x=u*wd*w*.5; y=v_*(1-.07*u**2)+.02*np.sin(u*9)*v_**4; z=cup*(v_**1.6)-.30*cup*(v_**4)*1.2+.16*w*u**2*wd+ruf*np.sin(u[None]*7+ph)*v_[None]**2.5-.03*np.exp(-(u*4)**2)*v_
+    q=s[:,None,None]*rs.uniform(.90,1.10,(n,1,1)); V=C[:,None,None]+(q*x)[...,None]*X[:,None,None]+(q*y)[...,None]*D[:,None,None]+(q*np.broadcast_to(z,(n,nu,nv)))[...,None]*Nn[:,None,None]
+    i,j=np.meshgrid(np.arange(nu-1),np.arange(nv-1),indexing='ij'); k=(i*nv+j).ravel(); Fc=np.stack([k,k+1,k+nv+1,k+nv],1); Fc=(Fc[None]+np.arange(n)[:,None,None]*nu*nv).reshape(-1,4)
+    uv=np.tile(np.stack([u*.5+.5,v_],-1).reshape(-1,2),(n,1)); return dict(V=V.reshape(-1,3).astype(F),F=Fc.astype(np.int32),uv=uv.astype(F),col=np.repeat(rs.rand(n,3),nu*nv,0).astype(F))
 def flowers(n,area,s=.022,seed=0,z=0):
+    """loose offering flowers: hibiscus (5 ruffled petals, stamen), marigold (packed rosette), jasmine (6 slim petals)"""
     rs=np.random.RandomState(seed); P={}; x=rs.uniform(area[0],area[1],n); y=rs.uniform(area[2],area[3],n); k=rs.randint(0,3,n)
-    for j,nm in enumerate(('hibiscus','marigold','jasmine')):
-        i=k==j; m=i.sum(); 
-        if not m: continue
-        C=np.repeat(np.stack([x[i],y[i],0*x[i]+z+s*.2],1),6,0); a=np.tile(np.arange(6)/6*6.283,m)+np.repeat(rs.uniform(0,6,m),6); D=np.stack([np.cos(a),np.sin(a),.35+0*a],1); add(P,nm,leaves(C,D,np.stack([0*a,0*a,1+0*a],1),s*(1.45 if j==0 else 1.0),1.0,rs,True)); add(P,'marigold',geo.balls(np.stack([x[i],y[i],0*x[i]+z+s*.45],1),s*.22,1))
+    for xi,yi,j in zip(x,y,k):
+        c=np.array([xi,yi,z+s*.10]); a0=rs.uniform(0,6.28); t=geo.norm(np.array([rs.normal(0,.10),rs.normal(0,.10)-.10,1.])); e1=geo.norm(np.cross(t,(0,1,.1))); e2=np.cross(t,e1); c=c+np.array([0,0,s*.10])
+        def ring(m,r0,el,L,w,ph=0,**kw):
+            a=np.arange(m)/m*6.283+a0+ph; R=np.cos(a)[:,None]*e1+np.sin(a)[:,None]*e2; return petals(c+R*r0*s+t*kw.pop('h',0)*s,R*np.cos(el)+t*np.sin(el),t*np.cos(el)-R*np.sin(el),L*s,w,rs=rs,**kw)
+        if j==0:
+            add(P,'hibiscus',ring(5,.05,.50,1.40,1.32,cup=-.16,ruf=.05,tip=.52,nu=11,nv=11)); d=geo.norm(t+.45*(np.cos(a0)*e1+np.sin(a0)*e2)); L=np.linspace(0,1.15,8)[:,None]*s; add(P,'hibiscus',geo.tube(c+d*L,.045*s,6)); b=c+d*np.linspace(.75,1.2,7)[:,None]*s+rs.normal(0,.07*s,(7,3)); add(P,'marigold',geo.balls(b,.055*s,1))
+        elif j==1:
+            for m,r0,el,L,w,h in((14,.34,.02,.72,.42,.0),(13,.28,.38,.62,.42,.08),(11,.20,.75,.52,.42,.14),(9,.11,1.08,.42,.42,.17),(5,.04,1.35,.32,.45,.18)): add(P,'marigold',ring(m,r0,el,L,w,rs.uniform(0,6),h=h,cup=.20,ruf=.03,tip=.55,nu=5,nv=6))
+        else:
+            add(P,'jasmine',ring(6,.06,.22,1.0,.46,cup=.16,ruf=.0,tip=.45,nu=7,nv=8)); add(P,'marigold',geo.balls([c+t*.06*s],.10*s,2,(1,1,.7)))
     return done(P)
 # ---------- modern props
 def scooter():
