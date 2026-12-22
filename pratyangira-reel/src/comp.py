@@ -48,7 +48,7 @@ FS_G="#version 330\nin vec2 uv; uniform sampler2D s; uniform vec2 d; out vec4 o;
 FS_TH="#version 330\nin vec2 uv; uniform sampler2D s; uniform float th; out vec4 o; void main(){ vec3 c=texture(s,uv).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(min(c*smoothstep(th*.6,th*1.6,l),vec3(12.)),1);}"
 FS_POST="""#version 330
 in vec2 uv; uniform sampler2D s,b1,b2,b3,b4,txt; uniform float t,bloom,vig,grain,ca,expo,fade,flash,asp,sat,con,txtop; uniform vec3 lift,gain,flashc; uniform vec4 shock; uniform vec2 shake; out vec4 o;"""+NOISE+"""
-vec3 T(vec3 x){ x=max(x,0.); float L=max(x.r,max(x.g,x.b)); x=mix(x,vec3(L),.30*smoothstep(.9,6.,L)); float q_=x.g/max(x.r,1e-4); x.g-=max(x.g-x.r*.86,0.)*smoothstep(.25,.75,1.-x.b/max(x.r,1e-4))*(1.-smoothstep(.94,1.16,q_)); return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);} 
+vec3 T(vec3 x){ x=max(x,0.); float L=max(x.r,max(x.g,x.b)); x=mix(x,vec3(L),.30*smoothstep(.9,6.,L)); float q_=x.g/max(x.r,1e-4); x.g-=max(x.g-x.r*.86,0.)*smoothstep(.25,.75,1.-x.b/max(x.r,1e-4))*(1.-smoothstep(.94,1.16,q_)); vec3 y=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); y.g-=max(y.g-y.r*.78,0.)*smoothstep(.12,.45,1.-y.b/max(y.r,1e-4))*(1.-smoothstep(.94,1.16,q_)); return y;} 
 void main(){ vec2 u=uv+shake; vec2 c=u-.5; float r2=dot(c*vec2(asp,1.),c*vec2(asp,1.));
  if(shock.w>0.){ vec2 d=(u-shock.xy)*vec2(asp,1.); float r=length(d); float k=exp(-pow((r-shock.z)/.055,2.))*shock.w*smoothstep(.22,.42,shock.z)*smoothstep(.20,.36,r); u-=normalize(d+1e-5)*k*.035/vec2(asp,1.); }
  vec2 e=c*ca*(.4+3.*r2); vec3 x=vec3(texture(s,u-e).r,texture(s,u).g,texture(s,u+e).b);
