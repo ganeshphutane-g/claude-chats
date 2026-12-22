@@ -47,11 +47,16 @@ def hair(style,seed=0):
             for i in range(n):
                 a=np.pi*(.42+1.16*(i+rs.uniform(-.3,.3))/(n-1)); t=np.linspace(0,1,16); z=z0+(z1*(1-.35*abs(np.sin(a)))-z0)*t; k=np.sqrt(np.clip(1-((z-.22)/.92)**2,.05,1)); tp=1.0-.16*np.clip((-z-.05)/.6,0,1); R=1.045+.035*ring+.02*np.sin(t*np.pi)
                 G.append(clump(np.stack([.77*R*k*tp*np.sin(a+.10*t*np.sin(i*3)),.14-.92*R*k*tp*np.cos(a+.10*t*np.sin(i*3)),z],1),w*rs.uniform(.85,1.15)))
-    if style in('bun','bunwhite'):
-        G.append(cap_(-.35,.03,1.25)); 
-        for i in range(30):
-            a=(i+.5)/30*2*np.pi; t=np.linspace(0,1,18); s0=np.array([.80*np.sin(a),.14-.92*np.cos(a),.24+(.55 if np.cos(a)>0 else -.35-.1*np.cos(a))]); e0=np.array([0,1.12,-.02]); m=(s0+e0)/2; m=(m-np.array([0,.14,.2])); m=m/np.linalg.norm(m)*1.06*np.array([.82,.95,.94])+np.array([0,.14,.2]); G.append(clump(geo.spline([s0*1.02,m,e0],18),.13))
-        for i in range(9): a=i/9*2*np.pi; t=np.linspace(0,1,24); r=.24; th=a+t*2.6; G.append(clump(np.stack([r*np.cos(th)*(1-t*.5),1.18+.16*np.sin(t*np.pi)+.05,-.05+r*np.sin(th)*(1-t*.5)],1),.13))
+    if style in('bun','bunwhite'):   # combed back, soft centre parting, low bun
+        Cn=np.array([0,.12,.22]); Rx=np.array([.76,.90,.88]); th=lambda P,w,g=3,nu=10: geo.tube(P,w*np.clip(np.sin(np.pi*(np.linspace(0,1,len(P))*.86+.10)),0,1)**.55+.002,nu,.55,groove=g,gd=.13)
+        HL=lambda a: np.interp(np.abs(a),[0,.25,.55,.90,1.25,1.52,1.80,2.3,np.pi],[.74,.79,.93,1.14,1.36,1.46,1.98,2.20,2.25]); un=lambda a,e: np.stack([np.sin(e)*np.sin(a),-np.sin(e)*np.cos(a),np.cos(e)],-1)
+        def f(p):
+            q=(p-Cn.astype(F))/Rx.astype(F); r=np.sqrt((q**2).sum(-1))+1e-6; an=np.arctan2(q[...,0],-q[...,1]); e=np.arccos(np.clip(q[...,2]/r,-1,1)); return smax((r-1.035)*.80,(e-HL(an).astype(F)-.03)*.7,.02)
+        A_,B_=mesh(f,(-1.0,-1.0,-.9),(1.0,1.2,1.3),.016); G.append(dict(V=A_,F=B_)); eb=un(np.pi,1.62)
+        for lay,(n,w,k1) in enumerate(((130,.055,1.055),(110,.042,1.080),(60,.028,1.095))):
+            for i in range(n):
+                a0=((i+rs.uniform(-.4,.4)+.5)/n*2-1)*2.75; sg=np.sign(a0) or 1; s0=un(a0,HL(a0)+.03-.10*lay*rs.uniform(.2,1)); m=s0+eb*.55+np.array([sg*(.95*np.exp(-(a0/.8)**2)+.12),0,.42*np.exp(-(a0/1.2)**2)]); m/=np.linalg.norm(m); e1=eb+np.array([.22*np.sin(a0),0,.20*np.cos(a0)]); P=geo.spline([s0,m,e1/np.linalg.norm(e1)],22); P=P/np.linalg.norm(P,axis=1,keepdims=True); t=np.linspace(0,1,22)[:,None]; G.append(th(Cn+P*Rx*(1.0+(k1-1)*np.clip(t*6,0,1)+.022*np.sin(t*np.pi)+rs.uniform(-.008,.008)),w*rs.uniform(.8,1.2)))
+        for i in range(20): a=i/20*2*np.pi; t=np.linspace(0,1,24); r=.25; h_=a+t*rs.uniform(2.2,3.0); G.append(th(np.stack([r*np.cos(h_)*(1-t*.55),1.16+.18*np.sin(t*np.pi)+.05,-.05+r*np.sin(h_)*(1-t*.55)],1),.085))
         if style=='bun':        # jasmine garland
             for k in range(3):
                 a=np.linspace(0,2*np.pi,30,endpoint=False)+k*.1; c=np.stack([(.34+.06*k)*np.cos(a),1.10+.05*k+0*a+rs.uniform(-.02,.02,30),-.05+(.34+.06*k)*np.sin(a)],1); O.append(geo.balls(c,.055,1))
