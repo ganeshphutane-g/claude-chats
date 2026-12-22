@@ -16,9 +16,11 @@ An old man vanished in Turahalli. 1080x1920, 60fps, about 118 seconds. Every pic
 ```
 pip install bpy numpy scipy opencv-python-headless moderngl scikit-image pillow
 cd src
+python models.py                              # sculpt the six deities
 ./bakeall.sh                                  # plates, about 3 hours on 4 cores
 python sound.py                               # audio/mix.wav
-python film.py range 0 118 picture.mp4        # frames, about 1 second each
+python render.py 3                            # frames, one file per shot, about 1 second each
+python render.py mux reel.mp4                 # join with the mix
 python film.py preview sheet.png s9c@.2,.5    # look at any shot
 ```
 
