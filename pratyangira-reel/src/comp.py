@@ -92,9 +92,14 @@ class Comp:
         if pos is not None:   # rigid pieces with known paths: exact flow, nearest piece wins
             v=[]
             for P in pos: a=(np.linalg.inv(pa.M)[:3,:3]@P.T).T+np.linalg.inv(pa.M)[:3,3]; v.append(np.stack([(a[:,0]*pa.K[0]/-a[:,2]+1)/2,(1-a[:,1]*pa.K[1]/-a[:,2])/2],1))
-            h,w_=480,270; g=np.stack(np.meshgrid((np.arange(w_)+.5)/w_,(np.arange(h)+.5)/h),-1).astype(F); c=(v[0]*(1-f)+v[1]*f).astype(F); i=(((g[:,:,None]-c)*np.array([1,16/9],F))**2).sum(-1).argmin(-1); m=(v[1]-v[0]).astype(np.float16)[i]
-            if 'pos' not in s.fl: x=s.c.texture((w_,h),2,dtype='f2'); x.filter=(mg.NEAREST,mg.NEAREST); s.fl['pos']=[x]
-            x=s.fl['pos'][0]; x.write(m.tobytes()); s.layer(pa,w,t,flow=x,fk=-f,**{**kw,'op':oa*op}); s.layer(pb,w,t,flow=x,fk=1-f,**{**kw,'op':ob*op}); return
+            h,w_=960,540; g=np.stack(np.meshgrid((np.arange(w_)+.5)/w_,(np.arange(h)+.5)/h),-1).astype(F).reshape(-1,2); near=lambda x,c:(((x[:,None]-c)*np.array([1,16/9],F))**2).sum(-1).argmin(-1)
+            v=[a.astype(F) for a in v]; i=near(g,v[0]*(1-f)+v[1]*f); m=(v[1]-v[0])[i]
+            if 'pos' not in s.fl:
+                s.fl['pos']=[s.c.texture((w_,h),2,dtype='f2') for _ in(0,1)]
+                for x in s.fl['pos']: x.filter=(mg.NEAREST,mg.NEAREST)
+            for x,P,k,p,o in zip(s.fl['pos'],v,(-f,1-f),(pa,pb),(oa,ob)):
+                d=m*k; d=np.where((near(g+d,P)==i)[:,None],d,np.array([.012,.5],F)-g); x.write(d.astype(np.float16).tobytes()); s.layer(p,w,t,flow=x,fk=1.0,**{**kw,'op':o*op})   # pixels that belong to a neighbour point at an empty corner
+            return
         k=(pa,pb)
         if k not in s.fl:
             I=[]
