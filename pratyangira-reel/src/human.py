@@ -127,7 +127,7 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
         s,e,w,m,k,z=lim(side); ps=handR if side=='R' else handL; pal=pR if side=='R' else pL
         mm,Hf=body.arm(s,e,w,z,pal,ps,side=='L',r=(.046*k,.036*k,.0335*k,.0235*k),hs=.186*(1-.06*fem),h=.0055,thin=.95) if ps else (None,None); P.setdefault('_hand'+side,Hf)
         if mm: put('skin',mm)
-        if fem: put('gold',__import__('gold').bangle(w+(e-w)*.10,e-w,.034,.0035,5,2.4)) 
+        if fem and ps: put('gold',__import__('gold').bangle(w+(e-w)*.10,e-w,.034,.0035,5,2.4)) 
     che,pel,nek=j['che'],j['pel'],j['nek']; up=geo.norm(che-pel)
     def tors(p,o=0.0):
         d=chain(p,[pel,pel+(che-pel)*.5,che],[.125*st,.118*st*(1-.12*fem),.132*st],.05); d=smin(d,ell(p,che+np.array([0,0,.02]),(.170*st,.110*st,.15)),.06)

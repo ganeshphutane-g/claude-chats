@@ -50,9 +50,9 @@ def roomwall(col='wall'):
 def s6c(b):
     s=new('s6c',os_=1.22); s.L('mid'); K=roomwall('wallg'); pu({'floor':P.terrain(-4,4,.2,2.6,lambda x,y:0*x-.75,8,8)}); pu({'woodd':bx((0,2.02,-.38),(4,.04,.40))}); s.L('mom'); mother(H.base_pose(1.60,elR=(-.325,-.19,1.15),elL=(.325,-.19,1.15)),t=(0,.62,-.75),r=0,handR=None,handL=None); s.L('tab'); pu({'woodd':bx((0,.05,-.03),(1.5,.52,.03))}); n=22
     for k in range(n):
-        u=k/(n-1); s.L(f'b{k}'); pu(P.cloth_bag(u,h=.0042,drop=.17*u),(0,0,0)); idol((0,0,.035),.0355) if u>=.12 else None
-        x=.125+.095*u; z=.425-.17*u; W=lambda sg:A((sg*x,.10-.02*u,z+.095)); E_=lambda sg:A((sg*(.31+.03*u),.43,.40)); Z=lambda sg:A((-sg*.10,-.75,-.62))
-        arms2('mom',(-.150,.62,.555),E_(-1),W(-1),Z(-1),(.75,-.1,-.5),'cup',(.150,.62,.555),E_(1),W(1),Z(1),(-.75,-.1,-.5),'cup',.80,True); l=leg('POINT',(0,-.02,.33-.02*u),1.6*u*u,'#ffb648',.05,grp='inner'); l['f']=k; l.visible_glossy=False
+        u=k/(n-1); s.L(f'b{k}'); pu(P.cloth_bag(u,h=.0042,drop=.17*u,hang=True),(0,0,0)); idol((0,0,.035),.0355) if u>=.12 else None
+        x=.125+.095*u; z=.425-.17*u; W=lambda sg:A((sg*x,.10-.02*u,z+.095)); E_=lambda sg:A((sg*.325,.425,.395)); S_=lambda sg:E_(sg)+.22*(A((sg*.15,.62,.555))-E_(sg)); Z=lambda sg:A((-sg*.10,-.75,-.62))
+        arms2('mom',S_(-1),E_(-1),W(-1),Z(-1),(.75,-.1,-.5),'cup',S_(1),E_(1),W(1),Z(1),(-.75,-.1,-.5),'cup',.80,True); l=leg('POINT',(0,-.02,.33-.02*u),1.6*u*u,'#ffb648',.05,grp='inner'); l['f']=k; l.visible_glossy=False
     s.hold={f'b{k}':['mom'] for k in range(n)}; s.pts(k=K); leg('AREA',(-1.4,-.7,1.5),16,'#ffd9a8',.5,(0,0,.25),'key'); leg('AREA',(1.4,1.2,1.4),16,'#8fa8ff',.5,(0,.2,.4),'rim'); leg('POINT',(-1.2,1.85,1.35),6,'#ff9a40',.05,grp='lamp'); bl.world('#4a4a68','#7a5a40',strength=.30); s.cam((0,-1.30,.61),(0,.10,.198),56)
     import bpy; s._flush(); s.cur=None
     for k in range(n):
@@ -100,8 +100,17 @@ def s7b(b):
         for sd in(1,-1): I2=dict(I); I2['V']=(np.stack([pos[:,0],Vt[:,1],pos[:,2]],1)+nn*(.0007*sd+Vt[:,2:3])).astype(np.float32); pu({'inkn':I2},base=80)
     leg('AREA',(-.9,.9,1.2),9,'#ffe2b8',.35,(0,0,0),'key'); leg('AREA',(.9,-.6,1.0),2.5,'#9ab4ff',.5,(.1,0,0),'fill'); leg('SPOT',(.6,.4,.9),16,'#ffc070',.06,(.18,.0,0),'spot',26,blend=.9); bl.world('#5a6a90','#a08860',strength=.3); s.cam((.06,-.46,.92),(.06,.0,0),44); states(s,b,'k',n,spp=36,paint=dict(kuw=3,lw=1.0))
 def s7c(b):
-    s=new('s7c',os_=1.24); s.L('train'); pu(Q.coach(),(.4,0,0)); J=H.base_pose(1.60); mother(J,(.35,-.62,1.12),12,face=.8); gourish(t=(-1.45,-.62,1.08),r=-14,face=.9); pu(Q.coversilk((0,0,0),.42,.14),(.08,-1.10,2.18)); father(t=(2.4,-.6,1.08),r=10,face=.7); pu({'ballast':P.terrain(-14,14,-3.2,2.5,lambda x,y:.02-.22*np.clip(-y-1.6,0,3)+.05*np.sin(x*17)*np.cos(y*19),500,80)}); pu({'steel':geo.join([bx((0,y,.10),(14,.035,.07)) for y in(-.85,.85)])}); [pu({'concr':bx((x,0,.03),(.12,1.35,.05))}) for x in np.arange(-13,13,.62)]
+    s=new('s7c',os_=1.24); s.L('train'); pu(Q.coach(),(.4,0,0)); J=H.base_pose(1.60); mother(J,(.35,-.62,1.12),12,face=.8); gourish(t=(-1.45,-.62,1.08),r=-14,face=.9); pu(Q.coversilk((0,0,0),.42,.14),(.08,-1.10,2.18)); father(t=(2.4,-.6,1.08),r=10,face=.7);
+    s.L('bog'); pu(Q.bogie(),(-.55,0,0)); s.noshadow('bog')
     bl.world('#7ab0e8','#fff0d0',strength=.85,ground='#5a7030'); leg('SUN',(0,0,20),4.0,'#ffe0a8',.02,(2.6,4.8,-4.2),'sun'); leg('POINT',(.3,.4,3.3),30,'#ffd090',.3,grp='in'); s.cam((0,-11.5,2.5),(0,0,2.55),50); s.bake(b,spp=44)
+def s7t(b):
+    """the track alone, exactly periodic every 4 sleepers so it can stream past under the train. Same camera as s7c, wider frame"""
+    s=new('s7t',os_=1.75,scale=.85); Pd=2.48; w=2*np.pi/Pd; s.L('cast'); pu(Q.coach(),(.4,0,0)); s.L('track'); bh=lambda x,y:-.015-.22*np.clip(-y-1.6,0,3)+.012*np.sin(w*x+y*2)*np.cos(y*4.7-2*w*x)
+    pu({'ballast':P.terrain(-14,14,-3.2,2.5,bh,400,80)}); rs=np.random.RandomState(12)
+    for n,r,q in((800,.050,(1.2,.9,.7)),(800,.040,(.9,1.2,.75)),(420,.062,(1.1,1,.65))):
+        x,y,R=rs.uniform(0,Pd,n),rs.uniform(-3.2,1.6,n),r*rs.uniform(.7,1.25,n); pu({'ballast':geo.join([geo.balls(np.stack([x+Pd*k,y,bh(x,y)+r*.25],1),R,1,q) for k in range(-3,3)])})
+    pu({'steel':geo.join([bx((0,y,.10),(14,.035,.07)) for y in(-.85,.85)])}); [pu({'concr':bx((x,0,.03),(.12,1.35,.05))}) for x in np.arange(-21,22)*.62]
+    bl.world('#7ab0e8','#fff0d0',strength=.85,ground='#5a7030'); leg('SUN',(0,0,20),4.0,'#ffe0a8',.02,(2.6,4.8,-4.2),'sun'); s.cam((0,-11.5,2.5),(0,0,2.55),50); s.bake(b or ['track'],spp=44)
 def s7d(b):
     """wide scrolling Kerala background + near plants, same camera as s7c"""
     s=new('s7d',os_=1.24,scale=.72); s.L('bg'); hh=lambda x,y:-1.0+.06*np.sin(x*.8)*np.cos(y*.6); pu({'paddy':P.terrain(-60,60,6,40,lambda x,y:hh(x,y)+.12*np.sign(np.sin(y*.55))*0,300,120)}); pu({'waterf':P.terrain(-70,70,40,62,lambda x,y:0*x-1.0,60,20)}); pu({'paddy':P.terrain(-90,90,62,120,lambda x,y:-.9+.02*(y-62),60,30)}); pu({'grass':P.grass(20000,(-34,34,6,22),.55,3,hh)}); pl=[P.palm(9+i,i,18) for i in range(4)]; rs=np.random.RandomState(4)

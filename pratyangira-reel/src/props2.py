@@ -77,6 +77,17 @@ def coach(L=20.0,people=True):
         add(P,'dark',bx((s*(L/2-3),-1.12,.62),(1.5,.06,.16)))
     for x in np.arange(-L/2+1,L/2,1.6): add(P,'steel',geo.lathe([(.18,3.93),(.18,4.05),(.24,4.08),(.02,4.12)],16)|{}) if False else None
     return done(P)
+def bogie():
+    """two-axle truck, near side visible: wheels stand on a rail whose head is at z .17"""
+    P={}; r=.46; z=.17+r
+    for x in(-.95,.95):
+        for y in(-.85,.85): add(P,'iron2',geo.xf(geo.lathe([(.01,-.07),(.10,-.07),(.12,-.03),(.34,-.02),(.37,-.055),(r,-.055),(r,.03),(r+.03,.04),(r+.03,.06),(.01,.06)],48),rotm(rx=90),(x,y,z)))
+        add(P,'steel',geo.xf(geo.lathe([(r-.055,-.055),(r-.05,-.066),(r-.006,-.066),(r,-.055)],64),rotm(rx=90),(x,-.85,z)))
+        add(P,'steel',geo.xf(geo.lathe([(.01,-.10),(.085,-.09),(.10,-.05),(.10,.02),(.01,.02)],24),rotm(rx=90),(x,-.98,z))); add(P,'dark',bx((x,-1.02,z),(.15,.05,.13)))
+        for k in range(6): add(P,'steel',geo.xf(geo.lathe([(.055,-.012),(.075,0),(.055,.012)],16),None,(x,-1.05,z+.15+.033*k)))
+    add(P,'dark',bx((0,-1.02,z+.02),(1.15,.045,.065))); add(P,'dark',bx((0,-1.02,z+.10),(.42,.05,.10))); add(P,'dark',bx((0,-1.0,z+.40),(1.5,.08,.05)))
+    for k in range(6): add(P,'steel',geo.xf(geo.lathe([(.075,-.015),(.10,0),(.075,.015)],16),None,(0,-1.09,z-.02+.045*k)))
+    return done(P)
 def scaffold(w,h,y,n=6,m=4,seed=0):
     rs=np.random.RandomState(seed); G=[]
     for i in range(n): x=-w/2+w*i/(n-1); G.append(geo.tube([(x+rs.normal(0,.03),y,0),(x+rs.normal(0,.06),y+rs.normal(0,.05),h*rs.uniform(.95,1.12))],.045,8))

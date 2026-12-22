@@ -50,7 +50,7 @@ def treeline(seed=0,near=5.5,ys=range(3,60,5),dark=True):
 def s1a(b):
     s=new('s1a'); s.L('mid'); road(); treeline(1,7.4); pu(P.epole(),(3.7,9,0)); pu(P.epole(),(3.9,26,0)); [pu({'pole':P.wire((3.7+x,9,6.6),(3.9+x,26,6.6))}) for x in(-.8,-.4,.4,.8)]; [pu({'pole':P.wire((3.7+x,9,6.6),(3.4+x,-9,6.6))}) for x in(-.8,-.4,.4,.8)]
     pu(P.lamp_post(4.9),(2.75,7.2,0)); s.L('old'); J=OLDJ(); J.update(wrR=np.array((-.30,-.12,.98)),elR=np.array((-.25,.02,1.10))); oldman(J,(-.35,9.0,0),180,handR='fist',hzR=(0,-1,0),pR=(1,0,0)); pu({'pole':geo.tube([(-.05,9.12,0),(-.05,9.10,1.12)],.016,8)})
-    s.L('bag'); pu(P.cloth_bag(0.0,h=.007),(-.42,3.9,0),18,1.25); s.L('hero'); rider((.42,0,0),180)
+    s.L('bag'); pu(P.cloth_bag(0.0,h=.007,hang=True),(-.42,3.9,0),18,1.25); s.L('hero'); rider((.42,0,0),180)
     s.L('fg'); pu({'grass':P.grass(260,(-1.6,-.75,-3.1,-2.2),.55,3)}); pu({'grass':P.grass(200,(1.15,1.9,-3.1,-2.3),.5,4)})
     bl.world('#1a2c5a','#22365f',strength=.32,ground='#0a1020'); bl.light('SUN',(0,0,10),.8,'#8fb0ff',.03,(4,5,-10),'moon'); bl.light('POINT',(1.70,7.2,4.72),520,'#ff9a3a',.15,grp='lamp'); bl.light('SPOT',(.42,.55,1.05),700,'#ffe2a8',.05,(.0,7,.1),'head',58,blend=.7); bl.light('AREA',(-2.6,-2.6,2.6),45,'#7f9cff',1.2,(.4,0,1.1),'rim'); bl.light('AREA',(2.0,3.2,2.4),60,'#ffb060',.8,(.4,.2,1.2),'lamp')
     bl.light('POINT',(-.42,3.8,.7),30,'#ffb040',.12,grp='magic')
@@ -59,7 +59,7 @@ BAGN=14
 def s1b(b):
     s=new('s1b'); s.L('gr'); pu({'asphalt':P.terrain(-4,4,-3,9,lambda x,y:.012*np.sin(x*5)*np.cos(y*3),160,160)}); pu({'dry':P.fallen(170,(-2,2,-1.2,4),.07,3)}); pu({'grass':P.grass(4000,(-4,4,4.5,9),.3,5)}); pu({'leafd':P.bush((0,0,.2),1,2500,.12,1)},(-2.2,6.2,0)); pu({'leafd':P.bush((0,0,.2),1,2500,.12,2)},(2.0,6.6,0),0,1.3)
     for i in range(BAGN):
-        o=(i/(BAGN-1)); s.L(f'b{i:02d}'); k=s.L; pu(P.cloth_bag(o,h=.0045,drop=.17*o),(0,0,.0),0,1.0)
+        o=(i/(BAGN-1)); s.L(f'b{i:02d}'); k=s.L; pu(P.cloth_bag(o,h=.0045,drop=.17*o,hang=True),(0,0,.0),0,1.0)
         if i>=2: idol((0,.0,.035),.0355,0)
         l=bl.light('POINT',(0,-.02,.33-.02*o),0.0+2.6*o,'#ffb648',.05,grp='inner'); l['f']=i
     bl.light('AREA',(-1.6,-1.5,1.6),14,'#7f9cff',.8,(0,0,.2),'moon'); bl.light('AREA',(1.4,1.6,1.3),22,'#ff9a48',.5,(0,0,.25),'lamp'); bl.light('AREA',(.3,-1.4,.9),5,'#ffd9a0',.6,(0,0,.3),'front'); bl.world('#1a2c5a','#22365f',strength=.25,ground='#0a1020')

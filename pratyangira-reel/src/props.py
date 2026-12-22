@@ -175,15 +175,17 @@ def car():
         for y in(-1.3,1.3): a=np.linspace(0,2*np.pi,40); add(P,'rubber',geo.tube(np.stack([0*a+sx*.70,y+.25*np.cos(a),.33+.25*np.sin(a)],1),.085,12)); add(P,'chrome',geo.xf(geo.lathe([(.01,0),(.17,.0),(.18,-.03)],24),rotm(ry=90*sx),(sx*.76,y,.33)))
         add(P,'tail',geo.balls([(sx*.62,1.86,.70)],.075,3,(.8,.5,1.3)))
     add(P,'chrome',geo.tube(geo.spline([(-.86,1.85,.42),(-.5,2.16,.42),(.5,2.16,.42),(.86,1.85,.42)],30),.05,10,.6)); add(P,'plate',bx((0,2.10,.60),(.24,.01,.06))); return done(P)
-def cloth_bag(open_=0.0,s=1.0,h=.006,z0=0,drop=0.0):
-    """old man's jute/cloth jhola. open_ 0..1 pulls the mouth wide"""
+def cloth_bag(open_=0.0,s=1.0,h=.006,z0=0,drop=0.0,hang=False):
+    """old man's jute/cloth jhola. open_ 0..1 pulls the mouth wide. hang: set down, handles already fallen to the sides"""
     P={}; w=.20; top=.40-drop
     def f(p):
         z=p[...,2]; t=np.clip(z/top,0,1); rx=w*(1.0+.10*np.sin(np.pi*t))*(1-.30*(1-open_)*t**2+.10*open_*t); ry=.13*(1.0+.15*np.sin(np.pi*t))*(1-.72*(1-open_)*t**1.6+.45*open_*t); an=np.arctan2(p[...,0],-p[...,1]); r=np.sqrt((p[...,0]/rx)**2+(p[...,1]/ry)**2); d=(r-1)*np.minimum(rx,ry)-.010*np.sin(an*9+3*noise(p*9))*t**1.2-.012*noise(p*v(14,14,7)); rim=.022*np.sin(an*2+.5)*open_+.010*np.sin(an*5); d=np.abs(d)-.0045; bot=np.maximum(ell(p,(0,0,.05),(w*1.02,.135,.055)),0*z-1)
         d=np.maximum(d,z-top-rim); d=np.maximum(d,.04-z); return smin(d,smax(ell(p,(0,0,.045),(w,.13,.05)),z-.05,.01),.012)
     a,b=mesh(f,(-.36,-.30,-.02),(.36,.30,.52),h); stripe=((a[:,2]>.07)&(a[:,2]<.10)|(a[:,2]>.115)&(a[:,2]<.125)|(a[:,2]>top-.06)&(a[:,2]<top-.045)).astype(F); add(P,'jute',dict(V=a,F=b,col=np.stack([stripe]*3,1)))
     for s_ in(-1,1):
-        q=.13*(1+.40*open_)*s_*.9*(.35+.65*open_); L=geo.spline([(-.11,q,top-.04),(-.10,q*1.15+s_*.05*open_,top+.07-.09*open_),(0,q*1.3+s_*.12*open_,top+.20-.36*open_),(.10,q*1.15+s_*.05*open_,top+.07-.09*open_),(.11,q,top-.04)],40); add(P,'strap',geo.tube(L,.014,8,.4))
+        q=.13*(1+.40*open_)*s_*.9*(.35+.65*open_); L=geo.spline([(-.11,q,top-.04),(-.10,q*1.15+s_*.05*open_,top+.07-.09*open_),(0,q*1.3+s_*.12*open_,top+.20-.36*open_),(.10,q*1.15+s_*.05*open_,top+.07-.09*open_),(.11,q,top-.04)],40)
+        if hang: o=open_; L=geo.spline([(-.11,q,top-.04),(-.112,s_*(.128+.080*o),top*.62),(-.055,s_*(.172+.10*o),top*.62*.42+.02),(0,s_*(.192+.15*o),.052-.034*o),(.055,s_*(.172+.10*o),top*.62*.42+.02),(.112,s_*(.128+.080*o),top*.62),(.11,q,top-.04)],60)
+        add(P,'strap',geo.tube(L,.014,8,.4))
     return done(P)
 def lamp_post(h=5.5): return dict(pole=geo.join([geo.tube(geo.spline([(0,0,0),(0,0,h*.7),(-.1,0,h*.95),(-.9,0,h)],40),np.linspace(.07,.04,40),10),geo.balls([(-1.05,0,h-.03)],.16,3,(1.5,.8,.5))]),bulb=geo.balls([(-1.05,0,h-.09)],.11,3,(1.4,.8,.4)))
 def epole(h=7): return dict(pole=geo.join([geo.tube([(0,0,0),(0,0,h)],.10,8),bx((0,0,h-.5),(.9,.04,.05)),bx((0,0,h-1.1),(.6,.04,.05))]+[geo.balls([(x,0,h-.40)],.05,2,(1,1,1.6)) for x in(-.8,-.4,.4,.8)]))

@@ -8,6 +8,7 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(
 float fbm(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){s+=a*n2(p); p=m*p; a*=.5;} return s;}
 float fbm3(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<3;i++){s+=a*n2(p); p=m*p; a*=.5;} return s;}
 """
+NEAR={'s6b_mid':41}  # straight near edges keep their own depth against busy backgrounds
 FLAT={"s7c_train":(8.2,10.1)}      # sets whose straight edges matter more than parallax: depth clamped to one slab
 GROW={k:161 for k in("s1b","s5a","s6a","s6c","s7b","s8b")}   # pose sequences: draw well past the silhouette, the other pose may move there
 VS_L="""#version 330
@@ -87,7 +88,7 @@ class Comp:
         p.al=s.c.texture((W,H),1,al.astype(np.float16).tobytes(),dtype='f2',alignment=1 if W%2 else 2); p.al.repeat_x=p.al.repeat_y=False
         p.K=d['K']; p.M=d['M']; Z=d['Z'].astype(F); nm=os.path.basename(path)[:-4]
         if nm in FLAT: Z=np.clip(Z,*FLAT[nm])
-        p.zt=s.c.texture((W,H),1,Z.astype(F).tobytes(),dtype='f4'); p.zt.filter=(mg.LINEAR,mg.LINEAR); p.zt.repeat_x=p.zt.repeat_y=False; lz=np.log(np.maximum(Z,1e-3)); k_=max(zs*W/1274,1); m_=np.clip(al,0,1)**2+2e-5; lz=cv2.GaussianBlur(lz*m_,(0,0),k_)/cv2.GaussianBlur(m_,(0,0),k_); Z=np.exp(lz); st=4; ys=np.linspace(0,H-1,H//st+1); xs=np.linspace(0,W-1,W//st+1); zz=Z[np.round(ys).astype(int)][:,np.round(xs).astype(int)]; am=cv2.dilate((al>.003).astype(np.uint8),np.ones((GROW.get(nm[:3],9),)*2))[np.round(ys).astype(int)][:,np.round(xs).astype(int)]>0
+        p.zt=s.c.texture((W,H),1,Z.astype(F).tobytes(),dtype='f4'); p.zt.filter=(mg.LINEAR,mg.LINEAR); p.zt.repeat_x=p.zt.repeat_y=False; k_=max(zs*W/1274,1); Z=cv2.erode(Z,np.ones((NEAR[nm],)*2)) if nm in NEAR else Z; lz=np.log(np.maximum(Z,1e-3)); m_=np.clip(al,0,1)**2+2e-5; lz=cv2.GaussianBlur(lz*m_,(0,0),k_)/cv2.GaussianBlur(m_,(0,0),k_); Z=np.exp(lz); st=4; ys=np.linspace(0,H-1,H//st+1); xs=np.linspace(0,W-1,W//st+1); zz=Z[np.round(ys).astype(int)][:,np.round(xs).astype(int)]; am=cv2.dilate((al>.003).astype(np.uint8),np.ones((GROW.get(nm[:3],9),)*2))[np.round(ys).astype(int)][:,np.round(xs).astype(int)]>0
         nx,ny=len(xs)+2,len(ys)+2; q=np.stack(np.meshgrid((xs+.5)/W,(ys+.5)/H),-1).reshape(-1,2); q[:,0]=np.where(q[:,0]<1/W,0,np.where(q[:,0]>1-1/W,1,q[:,0])); q[:,1]=np.where(q[:,1]<1/H,0,np.where(q[:,1]>1-1/H,1,q[:,1])); ny_,nx_=len(ys),len(xs); q=np.pad(q.reshape(ny_,nx_,2),((1,1),(1,1),(0,0)),mode='edge'); q[0,:,1]=-.16; q[-1,:,1]=1.16; q[:,0,0]=-.16; q[:,-1,0]=1.16; q=q.reshape(-1,2); zz=np.pad(zz,1,mode='edge'); am=np.pad(am,1,mode='edge'); vb=np.c_[q,zz.ravel()].astype(F)
         i,j=np.meshgrid(np.arange(ny-1),np.arange(nx-1),indexing='ij'); k=am[:-1,:-1]|am[1:,:-1]|am[:-1,1:]|am[1:,1:]; i,j=i[k],j[k]; a=i*nx+j; ix=np.stack([a,a+nx,a+1,a+1,a+nx,a+nx+1],1).astype(np.int32)
         p.vao=None if not len(ix) else s.c.vertex_array(s.P['L'],[(s.c.buffer(vb.tobytes()),'2f 1f','q','z')],s.c.buffer(ix.tobytes())); p.zmed=float(np.median(Z[al>.5])) if (al>.5).any() else 10; s.plates[path]=p; return p
