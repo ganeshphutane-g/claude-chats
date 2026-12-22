@@ -22,7 +22,7 @@ OLDJ=lambda:H.base_pose(1.62,hed=(0,-.09,1.505),nek=(0,-.04,1.37),che=(0,.0,1.20
 def oldman(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=4,**k),H.mats(bl,None,'o',skin='#7f5439',hair='#d9d6cf',c1='#efe7d6',c2='#f2ecdf'),bl.M(t,H.rotm(rz=r)),170)
 def father(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.70),'shirtdhoti','short',seed=6,stout=1.1,**k),H.mats(bl,None,'f',skin='#8a6044',hair='#1e1a18',c1='#e8dfc8',c1b='#dcd0b4',c2='#efe8d8'),bl.M(t,H.rotm(rz=r)),190)
 def grandpa(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or OLDJ(),'dhoti','old',old=1,seed=7,**k),H.mats(bl,None,'gp',skin='#80573e',hair='#e6e3dc',c1='#d8b060',c1b='#c89a48',c2='#f0e8d4'),bl.M(t,H.rotm(rz=r)),210)
-def grandma(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.52,hed=(0,-.03,1.436)),'saree','bun',fem=1,seed=8,**k),H.mats(bl,None,'gm',skin='#8a6044',hair='#b8b4ae',c2='#7a2a5a',c2b='#5a1c44',c3='#d8a030'),bl.M(t,H.rotm(rz=r)),230)
+def grandma(J=None,t=(0,0,0),r=0,**k): return H.put(bl,H.person(J or H.base_pose(1.52,hed=(0,-.03,1.436)),'saree','bun',fem=1,seed=8,**k),H.mats(bl,None,'gm',skin='#8a6044',hair='#93908a',c2='#7a2a5a',c2b='#5a1c44',c3='#d8a030'),bl.M(t,H.rotm(rz=r)),230)
 PRAY=lambda h=1.65:H.base_pose(h,elR=(-.23*h/1.7,-.09,1.12*h/1.7),elL=(.23*h/1.7,-.09,1.12*h/1.7),wrR=(-.03,-.23,1.22*h/1.7),wrL=(.03,-.23,1.22*h/1.7))
 def pray(kind,t,r=0,h=1.65,c=('#b03060','#8a2048','#e0a030'),seed=0):
     J=PRAY(h); kw=dict(handR='namaste',handL='namaste',hzR=(0,-.35,1),hzL=(0,-.35,1),pR=(1,0,0),pL=(-1,0,0),seed=seed)

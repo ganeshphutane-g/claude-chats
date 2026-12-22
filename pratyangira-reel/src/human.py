@@ -56,7 +56,8 @@ def hair(style,seed=0):
         for lay,(n,w,k1) in enumerate(((130,.055,1.055),(110,.042,1.080),(60,.028,1.095))):
             for i in range(n):
                 a0=((i+rs.uniform(-.4,.4)+.5)/n*2-1)*2.75; sg=np.sign(a0) or 1; s0=un(a0,HL(a0)+.03-.10*lay*rs.uniform(.2,1)); m=s0+eb*.55+np.array([sg*(.95*np.exp(-(a0/.8)**2)+.12),0,.42*np.exp(-(a0/1.2)**2)]); m/=np.linalg.norm(m); e1=eb+np.array([.22*np.sin(a0),0,.20*np.cos(a0)]); P=geo.spline([s0,m,e1/np.linalg.norm(e1)],22); P=P/np.linalg.norm(P,axis=1,keepdims=True); t=np.linspace(0,1,22)[:,None]; G.append(th(Cn+P*Rx*(1.0+(k1-1)*np.clip(t*6,0,1)+.022*np.sin(t*np.pi)+rs.uniform(-.008,.008)),w*rs.uniform(.8,1.2)))
-        for i in range(20): a=i/20*2*np.pi; t=np.linspace(0,1,24); r=.25; h_=a+t*rs.uniform(2.2,3.0); G.append(th(np.stack([r*np.cos(h_)*(1-t*.55),1.16+.18*np.sin(t*np.pi)+.05,-.05+r*np.sin(h_)*(1-t*.55)],1),.085))
+        G.append(geo.balls([(0,1.12,-.05)],.255,3,(1,.95,1)))      # coiled bun: strands wind up to a closed centre
+        for i in range(34): a=i/34*2*np.pi; t=np.linspace(0,1,30); r=.285*(1-t*.97); h_=a+t*rs.uniform(2.3,2.9); G.append(th(np.stack([r*np.cos(h_),1.10+.275*np.sqrt(np.clip(1-(r/.30)**2,0,1)),-.05+r*np.sin(h_)],1),.062))
         if style=='bun':        # jasmine garland
             for k in range(3):
                 a=np.linspace(0,2*np.pi,30,endpoint=False)+k*.1; c=np.stack([(.34+.06*k)*np.cos(a),1.10+.05*k+0*a+rs.uniform(-.02,.02,30),-.05+(.34+.06*k)*np.sin(a)],1); O.append(geo.balls(c,.055,1))

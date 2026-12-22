@@ -121,5 +121,5 @@ def materials(bl,mats,who):
     elif who=='sharabha':
         M=mats.goddess('ash',eye=8,skin='#8d93b8',mark='#dfe3f5'); M['mane']=bl.mat('mane_sh','#2a1a2c',.5,color2='#7a4a6a',cscale=1.2,bump=[('strand',26,.6,.05)]); M['silkY']=mats.silk('silkSh','#8a0f1e','#5a0814'); M['moon']=bl.mat('moon','#eaf2ff',.3,emit=4,emitc='#cfe2ff'); M['wingL']=wingmat(bl,'wShul','#1c2a6a','#3f74e0','#cfeaff',1.6); M['wingR']=wingmat(bl,'wPrat','#4a0712','#d0281a','#ffc04a',1.6)
     else:
-        M=mats.goddess('gold',eye=8,skin='#b5742c'); M['plume']=bl.mat('plume','#a03a0c',.4,color2='#e09028',cscale=1.6,sheen=.3); M['wingL']=wingmat(bl,'wG','#3a0d04','#b04a0c','#ffd070',.8); M['wingR']=M['wingL']; M['coat']=wingmat(bl,'wGc','#4a1206','#a8420c','#f0a83a',.10)
+        M=mats.goddess('gold',eye=8,skin='#b5742c'); M['plume']=bl.mat('plume','#a03a0c',.4,color2='#e09028',cscale=1.6,sheen=.3); M['wingL']=wingmat(bl,'wG','#3a0d04','#b04a0c','#ffd070',.8); M['wingR']=M['wingL']; M['coat']=wingmat(bl,'wGc','#4a1206','#a8420c','#f0a83a',.10); M['eye']=bl.mat('eyeG','#e8930c',.12,emit=.5,emitc='#ff8a10'); M['iris']=bl.mat('irisG','#8a1404',.12,emit=.6,emitc='#ff2a08')
     return M
