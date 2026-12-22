@@ -8,6 +8,10 @@ class Set:
         s._flush(); s.cur=name; s.layers.setdefault(name,[]); s._seen=set(o.name for o in bpy.data.objects); return s
     def _flush(s):
         if s.cur is not None: s.layers[s.cur]+=[o for o in bpy.data.objects if o.name not in s._seen and o.type=='MESH']
+    def noshadow(s,k):
+        """layer k moves in the edit: it must not leave a baked shadow on the others"""
+        s._flush(); s._seen=set(o.name for o in bpy.data.objects)
+        for o in s.layers[k]: o['noshadow']=True
     def pts(s,**k):
         """remember world positions of flames etc for the compositor"""
         s.P=getattr(s,'P',{}); s.P.update({a:np.atleast_2d(np.array(b,float)) for a,b in k.items()}); np.savez(OUT+f'{s.name}_pts.npz',**s.P)
@@ -19,7 +23,7 @@ class Set:
         for k,obs in s.layers.items():
             if only and k not in only: continue
             names=set(o.name for o in obs); hold=set(o.name for h_ in getattr(s,'hold',{}).get(k,[]) for o in s.layers[h_]); o_=per.get(k,{})
-            for o in allm: o.is_holdout=o.name in hold; o.visible_camera=(o.name in names or o.name in hold) and not o.get('nocam',False)
+            for o in allm: o.visible_shadow=o.visible_diffuse=o.visible_glossy=not(o.get('noshadow',False) and o.name not in names); o.is_holdout=o.name in hold; o.visible_camera=(o.name in names or o.name in hold) and not o.get('nocam',False)
             p=OUT+f'{s.name}_{k}.exr'; bl.render(p,W,H,int(o_.get('spp',spp)*q*(1 if SC==1 else .35)),bounces=bounces); pk={**dict(kuw=4.0),**paint,**o_.get('paint',{})}; pk['kuw']=pk['kuw']*max(SC*s.scale/max(SC,1e-3),.4) if SC!=1 else pk['kuw']; pk['lw']=1.4*(1 if SC==1 else SC*1.3); t=time.time(); r=npr.paint(p,**pk); os.remove(p)
             Z=r['Z']; a=r['alpha']; Zf=np.where(a>.35,Z,1e6).astype(np.float32); Zf=cv2.erode(Zf,np.ones((7,7))); 
             for _ in range(6): Zf=np.where(Zf>9e5,cv2.erode(Zf,np.ones((9,9))),Zf)

@@ -1,5 +1,5 @@
 """60fps compositor (OpenGL on CPU via moderngl). Plates are reprojected in true 3D from depth, relit per light group, then finished like film."""
-import numpy as np, moderngl as mg, cv2, math
+import os, numpy as np, moderngl as mg, cv2, math
 F=np.float32
 VS_Q="#version 330\nin vec2 p; out vec2 uv; void main(){uv=p*.5+.5; gl_Position=vec4(p,0,1);}"
 NOISE="""
@@ -8,16 +8,19 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(
 float fbm(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){s+=a*n2(p); p=m*p; a*=.5;} return s;}
 float fbm3(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<3;i++){s+=a*n2(p); p=m*p; a*=.5;} return s;}
 """
+FLAT={"s7c_train":(8.2,10.1)}      # sets whose straight edges matter more than parallax: depth clamped to one slab
+GROW={k:161 for k in("s1b","s5a","s6a","s6c","s7b","s8b")}   # pose sequences: draw well past the silhouette, the other pose may move there
 VS_L="""#version 330
-in vec2 q; in float z; uniform vec2 K; uniform vec2 K2; uniform mat3 R; uniform vec3 C; uniform float t; uniform vec4 sway; uniform vec4 swr; uniform vec3 off; uniform vec4 yr; out vec2 uv; out float vz; out float wy;
-void main(){ uv=q; vec2 s=(q*2.-1.)*vec2(1,-1); vec3 P=vec3(s.x/K.x*z,s.y/K.y*z,-z); wy=dot(yr,vec4(P,1.));
+in vec2 q; in float z; uniform vec2 K; uniform vec2 K2; uniform mat3 R; uniform vec3 C; uniform float t; uniform vec4 sway; uniform vec4 swr; uniform vec3 off; uniform vec4 yr; out vec2 uv; out float vz; out float wy; out float zs;
+void main(){ uv=q; zs=z; vec2 s=(q*2.-1.)*vec2(1,-1); vec3 P=vec3(s.x/K.x*z,s.y/K.y*z,-z); wy=dot(yr,vec4(P,1.));
  if(sway.x>0.){ float w=clamp((s.y-swr.x)/max(swr.y-swr.x,1e-3),0.,1.); w*=w; float ph=dot(s,vec2(3.1,2.3))*sway.z+z*.7; P.x+=sway.x*z*w*(sin(t*sway.y+ph)+.5*sin(t*sway.y*2.3+ph*2.1)); P.y+=.35*sway.x*z*w*sin(t*sway.y*1.4+ph*1.7); }
  P=R*(P+off-C); vz=-P.z; gl_Position=vec4(P.x*K2.x,P.y*K2.y,-P.z*(1.0)-0.02+ -P.z*0.0,-P.z); gl_Position.z=(-P.z/400.*2.-1.)*-P.z; }"""
 FS_L="""#version 330
-in vec2 uv; in float vz; in float wy; uniform float yc; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; uniform sampler2D fl; uniform float fk; out vec4 o;
+in vec2 uv; in float vz; in float wy; in float zs; uniform sampler2D zt; uniform float yc; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; uniform sampler2D fl; uniform float fk; out vec4 o;
 void main(){ if(wy>yc) discard; vec2 uv=1.-abs(1.-abs(uv)); if(fk!=0.) uv+=texture(fl,uv).rg*fk; if(rip.w>0.){ vec2 d=(uv-rip.xy)/vec2(rip.z,rip.z*ripp.z); float r=length(d); float h=0.; vec2 g=vec2(0); for(int i=0;i<3;i++){ float fi=float(i); vec2 c=vec2(sin(fi*2.4+floor(t*.55+fi*.33)*1.7),cos(fi*4.1+floor(t*.55+fi*.33)*2.3))*.45*step(.5,fi); vec2 e=d-c; float q=length(e); float ph=fract(t*.55+fi*.33); float env=exp(-pow((q-ph*1.7)/.22,2.))*(1.-ph); g+=normalize(e+1e-4)*cos((q-ph*1.7)*26.)*env; } g+=.25*vec2(sin(d.y*9.+t*1.7),cos(d.x*8.-t*1.3)); uv+=g*rip.w*rip.z*vec2(1.,ripp.z)*smoothstep(1.02,.8,r); }
  float a=texture(al,uv).r; if(a<.002) discard; vec3 c=texture(g0,uv).rgb*w0; if(n>1)c+=texture(g1,uv).rgb*w1; if(n>2)c+=texture(g2,uv).rgb*w2; if(n>3)c+=texture(g3,uv).rgb*w3; if(n>4)c+=texture(g4,uv).rgb*w4; c*=tint;
- float f=fog.a*(1.-exp(-max(vz-fogr.x,0.)/fogr.y)); c=mix(c,fog.rgb*a,f); o=vec4(c,a)*op; }"""
+ float f=fog.a>0.?fog.a*(1.-exp(-max(vz+texture(zt,uv).r-zs-fogr.x,0.)/fogr.y)):0.;   // per-pixel depth, so mist never bleeds round near things
+ c=mix(c,fog.rgb*a,f); o=vec4(c,a)*op; }"""
 FS_SKY="""#version 330
 in vec2 uv; out vec4 o; uniform vec3 top,mid,bot,cl1,cl2; uniform float t,hor,cloud,stars,speed,scale; uniform vec4 moon; uniform vec3 moonc; uniform vec2 off; uniform float asp;"""+NOISE+"""
 void main(){ vec2 p=uv+off; float y=(p.y-hor)/(1.-hor); vec3 c=y>0.?mix(mid,top,smoothstep(0.,.9,y)):mix(mid,bot,smoothstep(0.,-.35,y)); vec2 q=vec2(p.x*asp,p.y);
@@ -31,7 +34,7 @@ void main(){ vec2 p=uv*2.-1.; float y=uv.y; if(big<.5){ float sw=(n2(vec2(t*2.1,
   vec3 c=mix(vec3(1.,.28,.04),vec3(1.,.66,.20),smoothstep(1.,.2,d))*body*1.6+vec3(1.,.86,.55)*core*2.6; c+=vec3(.10,.22,.9)*smoothstep(.16,.02,yy)*smoothstep(1.,.2,d)*.6*smoothstep(0.,.03,yy); o=vec4(c*I*tint,clamp(body*.35,0.,1.)); }
  else { vec2 q=vec2(p.x*1.15,y*1.5); float s=seed*7.13; float f1=fbm(q*vec2(2.2,1.5)+vec2(s,-t*1.75)); float f2=fbm(q*vec2(4.6,3.0)+vec2(s*2.,-t*3.0)+f1*1.4); float w=mix(.86,.16,pow(y,.75)); float x=p.x+(f1-.5)*1.05*y; float e=1.-abs(x)/w; float v=e*1.05-y*.52+(f2-.5)*1.45-.08; v*=smoothstep(1.,.65,y)*smoothstep(1.02,.7,abs(p.x)); float m=smoothstep(.02,.30,v); vec3 c=mix(vec3(.75,.06,.005),vec3(1.,.30,.03),smoothstep(.05,.35,v)); c=mix(c,vec3(1.,.66,.18),smoothstep(.28,.62,v)); c=mix(c,vec3(1.,.88,.52),smoothstep(.66,1.10,v)); o=vec4(c*m*(1.+1.7*smoothstep(.2,.95,v))*I*tint,m*.55); } }"""
 FS_SPR="""#version 330
-in vec2 uv; in vec4 col; in vec2 par; out vec4 o; void main(){ vec2 p=uv*2.-1.; float d=length(p); float s=par.x; float a; if(par.y<.5) a=exp(-d*4.2)*(1.-d*d)*(1.-d*d)*step(d,1.)*1.15; else if(par.y<1.5) a=smoothstep(1.,1.-s,d)*(.70+.30*smoothstep(.55,.95,d)); else { vec2 q=p; q.x*=1.6+q.y*.5; a=smoothstep(1.,.86,length(q)); a*=.75+.25*smoothstep(.0,.08,abs(p.x)); } vec3 k=col.rgb; if(par.y>2.5){ float y=p.y,cx=.42*y*y-.18,w=.44*sqrt(max(0.,1.-pow((y+.08)/.80,2.)))*mix(.30,1.,smoothstep(-.9,.4,y)); float b=smoothstep(w+.07,w-.05,abs(p.x-cx))*smoothstep(0.,.05,w); float st=smoothstep(.15,.06,abs(p.x-cx-.05))*smoothstep(.62,.68,y)*smoothstep(1.,.95,y); float sh=clamp(1.-(p.x-cx)/max(w,.05)*.55,.35,1.5); k=mix(col.rgb*sh+vec3(1.,.75,.6)*.35*exp(-pow((p.x-cx+.45*w)/.07,2.))*b,vec3(.10,.20,.03),st*(1.-b)); a=max(b,st); } o=vec4(k*a*col.a,(par.y>1.5?a*col.a:0.)); }"""
+in vec2 uv; in vec4 col; in vec2 par; out vec4 o; void main(){ vec2 p=uv*2.-1.; float d=length(p); float s=par.x; float a; if(par.y<-.5){ a=(1.-d*d); a=max(a,0.); o=vec4(col.rgb,1.)*a*a*col.a; return; } if(par.y<.5) a=exp(-d*4.2)*(1.-d*d)*(1.-d*d)*step(d,1.)*1.15; else if(par.y<1.5) a=smoothstep(1.,1.-s,d)*(.70+.30*smoothstep(.55,.95,d)); else { vec2 q=p; q.x*=1.6+q.y*.5; a=smoothstep(1.,.86,length(q)); a*=.75+.25*smoothstep(.0,.08,abs(p.x)); } vec3 k=col.rgb; if(par.y>2.5){ float y=p.y,cx=.42*y*y-.18,w=.44*sqrt(max(0.,1.-pow((y+.08)/.80,2.)))*mix(.30,1.,smoothstep(-.9,.4,y)); float b=smoothstep(w+.07,w-.05,abs(p.x-cx))*smoothstep(0.,.05,w); float st=smoothstep(.15,.06,abs(p.x-cx-.05))*smoothstep(.62,.68,y)*smoothstep(1.,.95,y); float sh=clamp(1.-(p.x-cx)/max(w,.05)*.55,.35,1.5); k=mix(col.rgb*sh+vec3(1.,.75,.6)*.35*exp(-pow((p.x-cx+.45*w)/.07,2.))*b,vec3(.10,.20,.03),st*(1.-b)); a=max(b,st); } o=vec4(k*a*col.a,(par.y>1.5?a*col.a:0.)); }"""
 VS_SPR="""#version 330
 in vec2 p; in vec4 i_pos; in vec4 i_col; in vec4 i_par; out vec2 uv; out vec4 col; out vec2 par; uniform float asp; void main(){ uv=p*.5+.5; col=i_col; par=i_par.xy; float a=i_par.z; vec2 q=vec2(p.x*i_pos.z*i_par.w,p.y*i_pos.z); q=vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a)); gl_Position=vec4(i_pos.xy+q*vec2(1./asp,1.),0,1);}"""
 FS_FOG="""#version 330
@@ -82,7 +85,9 @@ class Comp:
             v=d['g_'+g].astype(F); m=v.max(-1,keepdims=True); k=np.where(m>1.4,(1.4+(m-1.4)/(1+.55*(m-1.4)))/np.maximum(m,1e-6),1.0) if g!='emit' else 1.0; v=v*k
             t=s.c.texture((W,H),3,d['g_'+g].astype(np.float16).tobytes(),dtype='f2',alignment=1 if (W*6)%4 else 4) if False else s.c.texture((W,H),4,np.dstack([v,al]).astype(np.float16).tobytes(),dtype='f2'); t.repeat_x=t.repeat_y=False; t.filter=(mg.LINEAR,mg.LINEAR); p.tex[g]=t
         p.al=s.c.texture((W,H),1,al.astype(np.float16).tobytes(),dtype='f2',alignment=1 if W%2 else 2); p.al.repeat_x=p.al.repeat_y=False
-        p.K=d['K']; p.M=d['M']; Z=d['Z'].astype(F); lz=np.log(np.maximum(Z,1e-3)); k_=max(zs*W/1274,1); m_=np.clip(al,0,1)**2+2e-5; lz=cv2.GaussianBlur(lz*m_,(0,0),k_)/cv2.GaussianBlur(m_,(0,0),k_); Z=np.exp(lz); st=4; ys=np.linspace(0,H-1,H//st+1); xs=np.linspace(0,W-1,W//st+1); zz=Z[np.round(ys).astype(int)][:,np.round(xs).astype(int)]; am=cv2.dilate((al>.003).astype(np.uint8),np.ones((9,9)))[np.round(ys).astype(int)][:,np.round(xs).astype(int)]>0
+        p.K=d['K']; p.M=d['M']; Z=d['Z'].astype(F); nm=os.path.basename(path)[:-4]
+        if nm in FLAT: Z=np.clip(Z,*FLAT[nm])
+        p.zt=s.c.texture((W,H),1,Z.astype(F).tobytes(),dtype='f4'); p.zt.filter=(mg.LINEAR,mg.LINEAR); p.zt.repeat_x=p.zt.repeat_y=False; lz=np.log(np.maximum(Z,1e-3)); k_=max(zs*W/1274,1); m_=np.clip(al,0,1)**2+2e-5; lz=cv2.GaussianBlur(lz*m_,(0,0),k_)/cv2.GaussianBlur(m_,(0,0),k_); Z=np.exp(lz); st=4; ys=np.linspace(0,H-1,H//st+1); xs=np.linspace(0,W-1,W//st+1); zz=Z[np.round(ys).astype(int)][:,np.round(xs).astype(int)]; am=cv2.dilate((al>.003).astype(np.uint8),np.ones((GROW.get(nm[:3],9),)*2))[np.round(ys).astype(int)][:,np.round(xs).astype(int)]>0
         nx,ny=len(xs)+2,len(ys)+2; q=np.stack(np.meshgrid((xs+.5)/W,(ys+.5)/H),-1).reshape(-1,2); q[:,0]=np.where(q[:,0]<1/W,0,np.where(q[:,0]>1-1/W,1,q[:,0])); q[:,1]=np.where(q[:,1]<1/H,0,np.where(q[:,1]>1-1/H,1,q[:,1])); ny_,nx_=len(ys),len(xs); q=np.pad(q.reshape(ny_,nx_,2),((1,1),(1,1),(0,0)),mode='edge'); q[0,:,1]=-.16; q[-1,:,1]=1.16; q[:,0,0]=-.16; q[:,-1,0]=1.16; q=q.reshape(-1,2); zz=np.pad(zz,1,mode='edge'); am=np.pad(am,1,mode='edge'); vb=np.c_[q,zz.ravel()].astype(F)
         i,j=np.meshgrid(np.arange(ny-1),np.arange(nx-1),indexing='ij'); k=am[:-1,:-1]|am[1:,:-1]|am[:-1,1:]|am[1:,1:]; i,j=i[k],j[k]; a=i*nx+j; ix=np.stack([a,a+nx,a+1,a+1,a+nx,a+nx+1],1).astype(np.int32)
         p.vao=None if not len(ix) else s.c.vertex_array(s.P['L'],[(s.c.buffer(vb.tobytes()),'2f 1f','q','z')],s.c.buffer(ix.tobytes())); p.zmed=float(np.median(Z[al>.5])) if (al>.5).any() else 10; s.plates[path]=p; return p
@@ -138,7 +143,7 @@ class Comp:
             v=w[g[i]] if i<len(g) else 0; v=np.broadcast_to(np.array(v,float),(3,))
             if f'w{i}' in P: P[f'w{i}'].value=tuple(v)
         if not g: p.tex[p.groups[0]].use(0)
-        p.al.use(6); P['al'].value=6; P['fl'].value=7; P['fk'].value=float(fk) if flow is not None else 0.0
+        p.al.use(6); P['al'].value=6; p.zt.use(8); P['zt'].value=8; P['fl'].value=7; P['fk'].value=float(fk) if flow is not None else 0.0
         if flow is not None: flow.use(7)
         P['n'].value=max(len(g),1); P['K'].value=(float(p.K[0]),float(p.K[1])); P['K2'].value=tuple(map(float,s.K2)); P['R'].write(s.R.T.astype(F).tobytes()); P['C'].value=tuple(map(float,s.C)); s.u('L',off=off,rip=rip,ripp=ripp,t=float(t),sway=(*sway,0),swr=(*swr,0,0),fog=fog,fogr=fogr,op=1.0,tint=tint,yr=p.M[1] if front is not None else (0,0,0,0),yc=float(front) if front is not None else 1.0); p.vao.render(mg.TRIANGLES)
         s.c.disable(mg.DEPTH_TEST); src=tg.t
@@ -161,6 +166,9 @@ class Comp:
         a=np.concatenate([np.asarray(pos,F).reshape(n,-1)[:,:3],np.zeros((n,1),F),np.asarray(col,F),np.asarray(par,F)],1).astype(F); s.ib.write(a.tobytes()); s.cur.use(); s.over(); s.u('S',asp=s.asp); s.V['S'].render(mg.TRIANGLE_STRIP,instances=n)
     def glow(s,P,r,col,I=1.0):
         q=s.proj(P); n=len(q); s.sprites(np.stack([q[:,0],q[:,1],np.full(n,1.)*r*s.K2[1]/q[:,2]],1),np.tile([*col,I],(n,1)),np.tile([.5,0,0,1],(n,1)))
+    def shade(s,P,r,w,I=.6,col=(.02,.015,.02)):
+        """soft contact shadow on the ground under something that moves; r height, w width/height"""
+        q=s.proj(P); n=len(q); s.sprites(np.stack([q[:,0],q[:,1],np.full(n,1.)*r*s.K2[1]/q[:,2]],1),np.tile([*(np.array(col)),I],(n,1)),np.tile([.5,-1,0,w],(n,1)))
     def fog(s,t,col,den=.5,band=(-.1,.0,.4,.7),scale=2.,speed=.05,seed=0,off=(0,0)):
         s.fg.use(); s.c.disable(mg.BLEND); s.c.clear(0,0,0,0); s.u('fog',t=t,den=den,col=col,band=band,scale=scale,speed=speed,seed=seed,off=off,asp=s.asp); s.V['fog'].render(mg.TRIANGLE_STRIP); s.cur.use(); s.over(); s.fg.t.use(0); s.u('copy',s=0,k=1.0); s.V['copy'].render(mg.TRIANGLE_STRIP)
     def rays(s,t,src,dir,col,I=.5,spread=.5,freq=14,length=1.2,seed=0):

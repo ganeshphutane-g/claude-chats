@@ -95,7 +95,7 @@ def s3c(b):
     s.pts(diya=[(.62+x*.995,-.67-x*-.1,.20) for x in(-.42,.42)])
     day(4.2,(4.2,-3.6,-5.2),.7); leg('AREA',(-2,-6,2.5),70,'#ffe8c0',1.6,(0,0,.9),'fill'); leg('POINT',(.62,-.5,1.0),5,'#ff9a40',.1,grp='lamp'); s.cam((-.12,-5.4,1.5),(-.10,0,1.42),35); s.bake(b,spp=44)
 def s4b(b):
-    s=new('s4b',os_=1.28,scale=.95); s.L('mid'); gground(dry=2600,seed=6,gr=4200); orchard(3,2.1,range(6,40,5),True); pu(P.shrineC(),(-1.5,2.3,0),14); s.L('car'); pu(Q.car2(),(1.05,4.6,0),180 if False else 0+4); 
+    s=new('s4b',os_=1.28,scale=.95); s.L('mid'); gground(dry=2600,seed=6,gr=4200); orchard(3,2.1,range(6,40,5),True); pu(P.shrineC(),(-1.5,2.3,0),14); s.L('car'); pu(Q.car2(),(1.05,4.6,0),180 if False else 0+4); s.noshadow('car')
     s.L('fg'); pu({'grass':P.grass(260,(-1.9,-.6,-4.1,-3.4),.5,3)}); pu({'dry':P.fallen(70,(-1.5,1.5,-3.9,-2.4),.09,8,hg)})
     s.pts(diya=[(-1.5-.42,1.62-.1,.20),(-1.5+.42,1.62+.1,.20)],tail=[(1.05-.62-.14,6.65,.70),(1.05+.62-.14,6.65,.70)]); bl.world('#46587c','#b8907a',strength=.5,ground='#40352c'); leg('SUN',(0,0,20),1.0,'#ff9a68',.06,(-5,-7,-1.9),'sun'); leg('POINT',(-1.5,1.4,.9),7,'#ff9a40',.1,grp='lamp'); leg('AREA',(0,-7,4),45,'#8fa8e0',3,(0,0,1),'fill'); s.cam((0,-5.6,1.65),(0,5,1.9),30); s.bake(b,spp=40)
 # ---------------- 4A, 5A, 5B, 5C
