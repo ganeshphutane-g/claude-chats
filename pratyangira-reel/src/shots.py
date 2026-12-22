@@ -155,7 +155,7 @@ def s9a(x,t,u,d):
 def s9b(x,t,u,d):
     c=x.c; p=x.p('s9b_god'); e=out(u); c.setcam(p,(0,-3.3+1.1*e,-11.8+3.0*e),(-2+2*e,0,0),1.0); b=bolt(t,(.05,.75)); cosmos(c,t,red=.35); c.rays(t,(.5,.56),(0,1),(.70,.76,1),.14+.35*b,3,13,.8,6); c.fog(t,(.07,.085,.20),.8,(-.1,.1,.4,.7),1.4,.10,6); c.layer(p,dict(amb=.24,key=.26,rim=.42,rim2=.58,fire=.22,emit=.6),t,sway=(.0045,2.6,.35),swr=(-.4,.8)); c.fog(t,(.12,.14,.32),1.0,(-.3,-.05,.20,.42),1.7,.10,7); c.fog(t+9,(.30,.13,.10),.8,(-.3,-.05,.10,.30),2.1,.14,17); leaves(c,t,20,((.9,.92,1),(1,.55,.15)),(.004,.012),(.04,-.10),seed=9); motes(c,t,60,(.8,.85,1),.6,(.0015,.005),(.02,.06)); return dict(bloom=.55,vig=.52,flash=.28*b,flashc=(.8,.86,1))
 def s9g(x,t,u,d):
-    c=x.c; p=x.p('s9g_god'); e=out(u); c.setcam(p,(0,3.4-3.6*e,-4.2+2.2*e),(3-3*e,0,2-2*u),1.0); cosmos(c,t+5,red=1.0,hor=.1); c.rays(t,(.5,.35),(0,1),(1,.44,.12),.20,3,15,.8,8); f=FK(t,2,.14); c.layer(p,dict(amb=.26,key=.24,rim=.42,rim2=.50,fire=.60*f,emit=.6),t,sway=(.005,3.2,.35),swr=(-.4,.8)); 
+    c=x.c; p=x.p('s9g_god'); e=out(u); c.setcam(p,(0,3.4-3.6*e,-4.2+2.2*e),(3-3*e,0,2-2*u),1.0); cosmos(c,t+5,red=1.0,hor=.1); c.rays(t,(.5,.35),(0,1),(1,.44,.12),.20,3,15,.8,8); f=FK(t,2,.14); c.layer(p,dict(amb=.26,key=.26,rim=.10,rim2=.10,fire=.64*f,emit=.6),t,sway=(.005,3.2,.35),swr=(-.4,.8)); 
     firerow(c,t,.48,.42,seed=4)
     embers(c,t,(0,-1,-7),130,1.8,14,6,size=.004); return dict(bloom=.6,vig=.54,flash=.3*math.exp(-t*12),flashc=(1,.75,.4))
 def s9c(x,t,u,d):
