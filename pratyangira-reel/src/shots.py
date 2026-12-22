@@ -175,11 +175,12 @@ def s10b(x,t,u,d):
     """installation: lamps come alive one after another, petals fall"""
     c=x.c; e=ease(u); l=.10+.90*ramp(t,.15,1.4); W,q=sanct(x,'s2b',t,(0,.02,-.95-.95*e),(-.6*e,0,0),1.05,lit=l,key=.55+.6*l); c.glow([(0,.6,1.7)],1.7,(1,.62,.26),.12*l); c.rays(t,(.5,.60),(0,1),(1,.66,.30),.14*l,3,13,.7,3); smoke(c,t,.30,-.36,(.40,.32,.28),.6,.10,1.1,1); leaves(c,t,30,((.85,.03,.06),(1,.46,.03),(1,.90,.78)),(.004,.0095),(.015,-.16),(-.75,.75,-1.05,1.1),seed=12); motes(c,t,60,(1,.75,.4),.55,(.0015,.006),(.006,.03)); return dict(bloom=.70,vig=.58)
 def s10c(x,t,u,d):
-    c=x.c; p=x.p('s10c_back'); q=x.pts('s10c'); e=ease(u); c.setcam(p,(.10-.14*e,.0+.02*e,.02-.48*e),(-4.4+.6*e,0,0),1.06); f=FK(t,2,.16); W=dict(amb=1.1,fire=.72*f,lamp=1.1,key=.9,rim=1.0,emit=.6*f); c.begin(c.H.index(c.cur)); c.layer(p,{**W,'lamp':1.5},t,blur=6); lamps(c,q['k'],.075,t,5); c.fog(t,(.20,.10,.05),.5,(.1,.3,.6,.9),1.8,.05); c.layer(x.p('s10c_homa'),W,t); P=q['fire'][0]; c.glow([P+np.array([0,0,.35])],.95,(1,.40,.10),.42*f)
+    c=x.c; p=x.p('s10c_back'); q=x.pts('s10c'); e=ease(u); c.setcam(p,(.10-.14*e,.0+.02*e,.02-.48*e),(-5.5+.3*e,0,0),1.06); f=FK(t,2,.16); W=dict(amb=1.1,fire=.72*f,lamp=1.1,key=.9,rim=1.0,emit=.6*f); c.begin(c.H.index(c.cur)); c.layer(p,{**W,'lamp':1.5},t,blur=6); lamps(c,q['k'],.075,t,5); c.fog(t,(.20,.10,.05),.5,(.1,.3,.6,.9),1.8,.05); W['emit']=.09*f; c.layer(x.p('s10c_homa'),W,t); P=q['fire'][0]; c.glow([P+np.array([0,0,.35])],.95,(1,.40,.10),.42*f)
     c.flame([P+np.array([-.14,.10,-.06])],.62*f,t+5,8,True,.5,w=.26); c.flame([P+np.array([.15,.08,-.06])],.66*f,t+9,3,True,.5,w=.26)
+    c.flame([P+np.array([0,-.06,-.02])],.80*(.9+.16*f),t,1,True,.62,w=.34); c.layer(x.p('s10c_homa'),W,t,front=-.306)
     c.layer(x.p('s10c_hand'),{**W,'fire':1.0*f},t,off=(.010*math.sin(t*2.4),.012*math.sin(t*3.1),0))
     n=54; v=PR[300:300+n]; per=.95; k=np.floor((t+v[:,0]*per)/per); a=((t+v[:,0]*per)%per); born=k*per-v[:,0]*per; on=(born>.15)&(born<2.6); D0=q['drop'][0]; P2=D0[None]+np.stack([(v[:,1]-.5)*.12+.20*a*(v[:,2]*.5-.15),(v[:,3]-.5)*.12,.0-1.9*a*a-.10*a],1); vis=on&(P2[:,2]>.30); s=c.proj(P2); r=v[:,4]*6+a*9*(v[:,5]-.5)*2; c.sprites(np.stack([s[:,0],s[:,1],np.full(n,.0275)],1),np.c_[np.tile((.66,.025,.018),(n,1))*(.6+.9*v[:,6:7]),vis*1.0],np.stack([np.full(n,.5),np.full(n,3.),r,np.full(n,.40)],1))
-    c.flame([P+np.array([0,-.10,-.08])],.80*(.9+.16*f),t,1,True,.62,w=.36); embers(c,t,P+np.array([0,-.05,.2]),120,2.4,1.5,.22,size=.0036); return dict(bloom=.66,vig=.60)
+    embers(c,t,P+np.array([0,-.05,.2]),120,2.4,1.5,.22,size=.0036); return dict(bloom=.66,vig=.60)
 def s10d(x,t,u,d):
     """homa fire to goddess eyes"""
     c=x.c; e=ease(u); W,q=sanct(x,'s11f',t,(-.06+.05*e,.03,.02-.30*e),(-1.1-.3*e,0,0),1.05,blurb=7,fgblur=9,godw=1.0); E=[(-.0588,-.115+.40-.40+.0,1.794),(.0588,-.115,1.794)]; g=x.pts('s11f'); eyes(c,_ey(),.55+.35*math.sin(t*2),t,.030); k=1-ramp(u,.15,.75)

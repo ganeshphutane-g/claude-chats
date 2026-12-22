@@ -9,13 +9,13 @@ float fbm(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<
 float fbm3(vec2 p){float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<3;i++){s+=a*n2(p); p=m*p; a*=.5;} return s;}
 """
 VS_L="""#version 330
-in vec2 q; in float z; uniform vec2 K; uniform vec2 K2; uniform mat3 R; uniform vec3 C; uniform float t; uniform vec4 sway; uniform vec4 swr; uniform vec3 off; out vec2 uv; out float vz;
-void main(){ uv=q; vec2 s=(q*2.-1.)*vec2(1,-1); vec3 P=vec3(s.x/K.x*z,s.y/K.y*z,-z);
+in vec2 q; in float z; uniform vec2 K; uniform vec2 K2; uniform mat3 R; uniform vec3 C; uniform float t; uniform vec4 sway; uniform vec4 swr; uniform vec3 off; uniform vec4 yr; out vec2 uv; out float vz; out float wy;
+void main(){ uv=q; vec2 s=(q*2.-1.)*vec2(1,-1); vec3 P=vec3(s.x/K.x*z,s.y/K.y*z,-z); wy=dot(yr,vec4(P,1.));
  if(sway.x>0.){ float w=clamp((s.y-swr.x)/max(swr.y-swr.x,1e-3),0.,1.); w*=w; float ph=dot(s,vec2(3.1,2.3))*sway.z+z*.7; P.x+=sway.x*z*w*(sin(t*sway.y+ph)+.5*sin(t*sway.y*2.3+ph*2.1)); P.y+=.35*sway.x*z*w*sin(t*sway.y*1.4+ph*1.7); }
  P=R*(P+off-C); vz=-P.z; gl_Position=vec4(P.x*K2.x,P.y*K2.y,-P.z*(1.0)-0.02+ -P.z*0.0,-P.z); gl_Position.z=(-P.z/400.*2.-1.)*-P.z; }"""
 FS_L="""#version 330
-in vec2 uv; in float vz; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; uniform sampler2D fl; uniform float fk; out vec4 o;
-void main(){ vec2 uv=1.-abs(1.-abs(uv)); if(fk!=0.) uv+=texture(fl,uv).rg*fk; if(rip.w>0.){ vec2 d=(uv-rip.xy)/vec2(rip.z,rip.z*ripp.z); float r=length(d); float h=0.; vec2 g=vec2(0); for(int i=0;i<3;i++){ float fi=float(i); vec2 c=vec2(sin(fi*2.4+floor(t*.55+fi*.33)*1.7),cos(fi*4.1+floor(t*.55+fi*.33)*2.3))*.45*step(.5,fi); vec2 e=d-c; float q=length(e); float ph=fract(t*.55+fi*.33); float env=exp(-pow((q-ph*1.7)/.22,2.))*(1.-ph); g+=normalize(e+1e-4)*cos((q-ph*1.7)*26.)*env; } g+=.25*vec2(sin(d.y*9.+t*1.7),cos(d.x*8.-t*1.3)); uv+=g*rip.w*rip.z*vec2(1.,ripp.z)*smoothstep(1.02,.8,r); }
+in vec2 uv; in float vz; in float wy; uniform float yc; uniform sampler2D g0,g1,g2,g3,g4,al; uniform vec3 w0,w1,w2,w3,w4; uniform int n; uniform vec4 fog; uniform vec2 fogr; uniform float op; uniform vec3 tint; uniform vec4 rip; uniform vec3 ripp; uniform float t; uniform sampler2D fl; uniform float fk; out vec4 o;
+void main(){ if(wy>yc) discard; vec2 uv=1.-abs(1.-abs(uv)); if(fk!=0.) uv+=texture(fl,uv).rg*fk; if(rip.w>0.){ vec2 d=(uv-rip.xy)/vec2(rip.z,rip.z*ripp.z); float r=length(d); float h=0.; vec2 g=vec2(0); for(int i=0;i<3;i++){ float fi=float(i); vec2 c=vec2(sin(fi*2.4+floor(t*.55+fi*.33)*1.7),cos(fi*4.1+floor(t*.55+fi*.33)*2.3))*.45*step(.5,fi); vec2 e=d-c; float q=length(e); float ph=fract(t*.55+fi*.33); float env=exp(-pow((q-ph*1.7)/.22,2.))*(1.-ph); g+=normalize(e+1e-4)*cos((q-ph*1.7)*26.)*env; } g+=.25*vec2(sin(d.y*9.+t*1.7),cos(d.x*8.-t*1.3)); uv+=g*rip.w*rip.z*vec2(1.,ripp.z)*smoothstep(1.02,.8,r); }
  float a=texture(al,uv).r; if(a<.002) discard; vec3 c=texture(g0,uv).rgb*w0; if(n>1)c+=texture(g1,uv).rgb*w1; if(n>2)c+=texture(g2,uv).rgb*w2; if(n>3)c+=texture(g3,uv).rgb*w3; if(n>4)c+=texture(g4,uv).rgb*w4; c*=tint;
  float f=fog.a*(1.-exp(-max(vz-fogr.x,0.)/fogr.y)); c=mix(c,fog.rgb*a,f); o=vec4(c,a)*op; }"""
 FS_SKY="""#version 330
@@ -127,7 +127,8 @@ class Comp:
     def add(s): s.c.enable(mg.BLEND); s.c.disable(mg.DEPTH_TEST); s.c.blend_func=(mg.ONE,mg.ONE)
     def sky(s,t,top,mid,bot,cl1=(1,1,1),cl2=(.5,.5,.6),hor=.4,cloud=.5,stars=0,speed=.01,scale=2.0,moon=(0,0,0,0),moonc=(1,1,1),off=(0,0)):
         s.cur.use(); s.c.disable(mg.BLEND|mg.DEPTH_TEST); s.u('sky',t=t,top=top,mid=mid,bot=bot,cl1=cl1,cl2=cl2,hor=hor,cloud=cloud,stars=float(stars),speed=speed,scale=scale,moon=moon,moonc=moonc,off=off,asp=s.asp); s.V['sky'].render(mg.TRIANGLE_STRIP)
-    def layer(s,p,w,t=0,blur=0,sway=(0,1,1),swr=(-1,1),fog=(0,0,0,0),fogr=(0,10),op=1.0,tint=(1,1,1),hl=.6,off=(0,0,0),rip=(0,0,0,0),ripp=(0,0,1),flow=None,fk=0.0,add=False):
+    def layer(s,p,w,t=0,blur=0,sway=(0,1,1),swr=(-1,1),fog=(0,0,0,0),fogr=(0,10),op=1.0,tint=(1,1,1),hl=.6,off=(0,0,0),rip=(0,0,0,0),ripp=(0,0,1),flow=None,fk=0.0,add=False,front=None):
+        """front: draw only what lies nearer than this world y, to put a wall back over flames"""
         g=[k for k in p.groups if np.max(w.get(k,0))>1e-4][:5]
         if op<=.002 or p.vao is None: return
         tg=s.Lr; tg.use(); s.c.disable(mg.BLEND); s.c.enable(mg.DEPTH_TEST); s.c.clear(0,0,0,0,depth=1.0); P=s.P['L']
@@ -139,7 +140,7 @@ class Comp:
         if not g: p.tex[p.groups[0]].use(0)
         p.al.use(6); P['al'].value=6; P['fl'].value=7; P['fk'].value=float(fk) if flow is not None else 0.0
         if flow is not None: flow.use(7)
-        P['n'].value=max(len(g),1); P['K'].value=(float(p.K[0]),float(p.K[1])); P['K2'].value=tuple(map(float,s.K2)); P['R'].write(s.R.T.astype(F).tobytes()); P['C'].value=tuple(map(float,s.C)); s.u('L',off=off,rip=rip,ripp=ripp,t=float(t),sway=(*sway,0),swr=(*swr,0,0),fog=fog,fogr=fogr,op=1.0,tint=tint); p.vao.render(mg.TRIANGLES)
+        P['n'].value=max(len(g),1); P['K'].value=(float(p.K[0]),float(p.K[1])); P['K2'].value=tuple(map(float,s.K2)); P['R'].write(s.R.T.astype(F).tobytes()); P['C'].value=tuple(map(float,s.C)); s.u('L',off=off,rip=rip,ripp=ripp,t=float(t),sway=(*sway,0),swr=(*swr,0,0),fog=fog,fogr=fogr,op=1.0,tint=tint,yr=p.M[1] if front is not None else (0,0,0,0),yc=float(front) if front is not None else 1.0); p.vao.render(mg.TRIANGLES)
         s.c.disable(mg.DEPTH_TEST); src=tg.t
         if blur>.4: src=s._blur(tg.t,blur,hl)
         s.cur.use(); s.over(); src.use(0); s.u('copy',s=0,k=float(op)); s.V['copy'].render(mg.TRIANGLE_STRIP)
