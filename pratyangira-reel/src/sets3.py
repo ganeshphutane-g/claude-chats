@@ -113,11 +113,11 @@ def s7d(b):
 # ---------------- 8
 def SIT(h=1.68,**k):
     J=H.base_pose(h); J.update(pel=A([0,0,.16]),che=A([0,-.0,.50]),nek=A([0,-.0,.69]),hed=A([0,-.02,.83]),shR=A([-.19,0,.63]),shL=A([.19,0,.63]),elR=A([-.30,-.08,.36]),elL=A([.30,-.08,.36]),wrR=A([-.27,-.34,.24]),wrL=A([.27,-.34,.24]),hiR=A([-.10,0,.13]),hiL=A([.10,0,.13]),knR=A([-.42,-.26,.13]),knL=A([.42,-.26,.13]),anR=A([.10,-.40,.07]),anL=A([-.10,-.44,.10])); J.update({a:A(c,float) for a,c in k.items()}); return J
-def guru(t=(0,0,0),r=0,face=.6,**k): return H.put(bl,H.person(SIT(),'sage','sage',face=face,old=1,sit=True,seed=5,pR=(0,0,1),pL=(0,0,1),**k),H.mats(bl,None,'s',skin='#96684a',hair='#eceae4',c1='#d8772a',c1b='#c0621a',c2='#f0e6d0'),bl.M(t,H.rotm(rz=r)),90)
+def guru(t=(0,0,0),r=0,face=.40,**k): return H.put(bl,H.person(SIT(),'sage','sage',face=face,old=1,sit=True,seed=5,pR=(0,0,1),pL=(0,0,1),**k),H.mats(bl,None,'s',skin='#96684a',hair='#eceae4',c1='#d8772a',c1b='#c0621a',c2='#f0e6d0'),bl.M(t,H.rotm(rz=r)),90)
 def groom(s):
     s.L('back'); pu({'floor':P.terrain(-3,3,-5,2,lambda x,y:0*x,4,4)}); pu({'wall':bx((0,1.9,1.6),(3,.05,1.7))}); pu({'woodd':geo.join([bx((x,1.80,1.6),(.07,.07,1.7)) for x in(-1.5,-.75,.75,1.5)]+[bx((0,1.80,2.45),(3,.07,.06)),bx((0,1.80,.80),(3,.05,.05)),bx((0,1.0,3.2),(3,.09,.09)),bx((0,-1.0,3.2),(3,.09,.09))])}); 
     for x in(-1.62,1.62): pu({'woodd':geo.lathe([(.15,0),(.15,.18),(.09,.25),(.085,1.1),(.12,1.2),(.09,1.3),(.085,2.6),(.13,2.75),(.16,3.1)],28,None,70)},(x,.15,0))
-    pu({'woodl':bx((0,.05,.045),(.62,.52,.045))}); pu({'silkc':(lambda m:dict(m,col=np.stack([(np.abs(m['V'][:,0])>.52).astype(np.float32)]*3,1)))(P.terrain(-.56,.56,-.40,.50,lambda x,y:.095+.003*np.sin(x*20),60,40))}); pu({'silkc':(lambda m:dict(m,col=0*m['V']))(geo.balls([(0,.52,.42)],.36,4,(1.15,.38,.95)))}); K,Fk=P.kuthu(.95); [pu(K,(sg*.86,.10,0)) for sg in(-1,1)]; Hl,Fh=P.hanging_lamp(1.6,.8); pu(Hl,(0,1.35,1.95)); pu({'paper':geo.join([bx((.62,-.36,.03+.022*i),(.15,.045,.009),rotm(rz=8*i-8)) for i in range(3)])}); return np.concatenate([Fk+A([sg*.86,.10,0]) for sg in(-1,1)]),Fh+A([0,1.35,1.95])
+    pu({'woodl':bx((0,.05,.045),(.62,.52,.045))}); pu({'silkc':(lambda m:dict(m,col=np.stack([(np.abs(m['V'][:,0])>.52).astype(np.float32)]*3,1)))(P.terrain(-.56,.56,-.40,.50,lambda x,y:.095+.003*np.sin(x*20),60,40))}); pu({'silkc':(lambda m:dict(m,col=0*m['V']))(geo.balls([(0,.52,.42)],.36,4,(1.15,.38,.95)))}); K,Fk=P.kuthu(.95); [pu(K,(sg*.86,.10,0)) for sg in(-1,1)]; Hl,Fh=P.hanging_lamp(1.6,.8); pu(Hl,(0,1.35,5.0)); pu({'paper':geo.join([bx((.62,-.36,.03+.022*i),(.15,.045,.009),rotm(rz=8*i-8)) for i in range(3)])}); return np.concatenate([Fk+A([sg*.86,.10,0]) for sg in(-1,1)]),Fh+A([0,1.35,5.0])
 def glights(): leg('POINT',(-.86,-.02,1.10),13,'#ff9a40',.06,grp='lamp'); leg('POINT',(.86,-.02,1.10),13,'#ff9a40',.06,grp='lamp'); leg('AREA',(-2.2,-2.4,2.6),55,'#ffe0b8',.7,(0,0,.6),'key'); leg('AREA',(1.6,1.5,2.6),50,'#ffb060',.4,(0,0,.7),'rim'); leg('AREA',(-1.6,1.5,2.4),36,'#7f9cff',.4,(0,0,.7),'rim'); bl.world('#4a5a90','#8a6040',strength=.24,ground='#402818')
 def s8a(b):
     s=new('s8a',os_=1.24); a,h=groom(s); s.L('guru'); guru((0,.05,.10)); s.L('cov'); pu(P.plate(.22),(0,-1.02,.0)); pu(Q.coversilk((0,0,0),.40,.15),(0,-1.02,.02)); pu(P.flowers(24,(-.3,.3,-1.32,-1.22),.025,3,.0))
@@ -125,7 +125,7 @@ def s8a(b):
     for f,x,y,r in((mother,-.62,-2.02,166),(father,.64,-2.0,194)): f(SIT(**pr),(x,y,0),r,sit=True,**kw)
     s.pts(k=a,h=h,eyes=(0,-.1,1.05)); glights(); leg('POINT',(0,-1.25,.35),1.5,'#ffb040',.08,grp='magic').visible_glossy=False; s.cam((0,-4.35,1.35),(0,0,.98),41); s.bake(b,spp=48)
 def s8b(b):
-    s=new('s8b',os_=1.24); a,h=groom(s); s.L('guru'); guru((0,.05,.10),handR=None,face=.62); n=9
+    s=new('s8b',os_=1.24); a,h=groom(s); s.L('guru'); guru((0,.05,.10),handR=None,face=.40); n=9
     for k in range(n):
         u=k/(n-1); u=u*u*(3-2*u); s.L(f'a{k}'); el=A((-.30,-.08,.36))*(1-u)+A((-.285,-.17,.37))*u; wr=A((-.27,-.34,.24))*(1-u)+A((-.205,-.36,.60))*u+A((0,-.10,0))*np.sin(np.pi*u); z=A((0,-1,-.15))*(1-u)+A((.03,-.12,1))*u; pal=A((0,0,1.))*(1-u)+A((.15,-1,.0))*u; arms2('guru',(-.19,0,.63),el,wr,z,pal,'relax' if u<.35 else 'open',skin='#96684a',t=(0,.05,.10))
     s.pts(k=a,h=h,eyes=(0,-.1,.95)); s.hold={f'a{k}':['guru'] for k in range(n)}; glights(); leg('AREA',(.5,-1.3,.35),4,'#ffb050',.3,(0,0,.9),'magic'); s.cam((.03,-1.62,.98),(-.02,0,.90),56); states(s,b,'a',n,spp=44)

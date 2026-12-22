@@ -57,14 +57,34 @@ def hair(style,seed=0):
                 a=np.linspace(0,2*np.pi,30,endpoint=False)+k*.1; c=np.stack([(.34+.06*k)*np.cos(a),1.10+.05*k+0*a+rs.uniform(-.02,.02,30),-.05+(.34+.06*k)*np.sin(a)],1); O.append(geo.balls(c,.055,1))
             for s in(-.1,.1):
                 P=geo.spline([(s,1.36,-.35),(s*1.4,1.30,-.9),(s*1.8,1.22,-1.45)],20); q=geo.resample(P,.06); O.append(geo.balls(q+rs.uniform(-.04,.04,q.shape),.055,1))
-    if style=='sage':           # long white hair swept back, topknot
-        G.append(cap_(-.35,.03,1.42))
-        for i in range(34):
-            a=(i+.5)/34*2*np.pi-np.pi; back=abs(a)/np.pi; t=np.linspace(0,1,22); s0=np.array([.80*np.sin(a),.14-.86*np.cos(a)*1.0,.24+.60*np.clip(np.cos(a),0,1)**.8+.02]); 
-            if back<.42: e0=np.array([0,.55,1.22]); m=(s0+e0)/2; m=(m-np.array([0,.14,.24])); m=m/np.linalg.norm(m)*1.04*np.array([.82,.95,.94])+np.array([0,.14,.24]); G.append(clump(geo.spline([s0,m,e0],22),.12))
-            else: G.append(clump(geo.spline([s0*np.array([1,1,.9])+[0,0,.3],s0*1.10+[0,0,-.3],s0*np.array([1.15,1.0,1])+[np.sin(a)*.1,.15,-1.0],s0*np.array([1.2,.95,1])+[np.sin(a)*.15,.15,-1.75+rs.uniform(-.3,.3)]],22),.16))
-        for i in range(8): a=i/8*2*np.pi; t=np.linspace(0,1,24); th=a+t*2.6; G.append(clump(np.stack([.22*np.cos(th)*(1-t*.6),.55+.22*np.sin(th)*(1-t*.6),1.28+.28*np.sin(t*np.pi*.6)],1),.13))
-    if style in('sage','old'):  # beard + moustache
+    if style=='sage':           # fine white hair combed back to a topknot, long locks over the shoulders
+        SK=lambda a,e,k=1.0: np.stack([.76*k*np.sin(e)*np.sin(a),.12-.90*k*np.sin(e)*np.cos(a),.22+.88*k*np.cos(e)],-1)
+        HL=lambda a: np.interp(np.abs(a),[0,.30,.62,.95,1.30,1.55,1.80,np.pi],[.80,.77,.74,.98,1.30,1.42,1.95,2.15])      # hairline, receding at the temples
+        th=lambda P,w,g=3,nu=10: geo.tube(P,w*np.clip(np.sin(np.pi*(np.linspace(0,1,len(P))*.86+.10)),0,1)**.55*np.sqrt(1-np.linspace(0,1,len(P))**5*.97)+.002,nu,.55,groove=g,gd=.13)
+        def f(p):
+            q=(p-np.array([0,.12,.22],F))/np.array([.76,.90,.88],F); r=np.sqrt((q**2).sum(-1))+1e-6; an=np.arctan2(q[...,0],-q[...,1]); e=np.arccos(np.clip(q[...,2]/r,-1,1)); return smax((r-1.028)*.80,(e-HL(an).astype(F)-.035)*.7,.02)
+        A_,B_=mesh(f,(-1.0,-1.0,-.9),(1.0,1.2,1.3),.016); G.append(dict(V=A_,F=B_)); kt=np.array([0,.46,1.06])
+        for lay,(n,w,k1) in enumerate(((118,.052,1.045),(96,.040,1.068),(60,.026,1.085))):
+            for i in range(n):
+                a0=((i+rs.uniform(-.4,.4)+.5)/n*2-1)*2.0; e0=HL(a0)+.03-.10*lay*rs.uniform(.2,1); p0=SK(a0,e0,1.0); t=np.linspace(0,1,20)[:,None]; P=p0*(1-t)+(kt+np.array([.10*np.sin(a0),-.10*np.cos(a0),0]))*t; q=P-np.array([0,.12,.22]); r=np.sqrt(((q/np.array([.76,.90,.88]))**2).sum(-1,keepdims=True)); P=q/r*(1.0+(k1-1.0)*np.clip(t*7,0,1)+.018*np.sin(t*np.pi)+rs.uniform(-.008,.008))+np.array([0,.12,.22]); G.append(th(P,w*rs.uniform(.8,1.2)))
+        for i in range(84):         # locks: behind the ears, some fall forward over the shawl
+            sg=1 if i%2 else -1; v=rs.uniform(0,1); fw=v<.40; a0=sg*(1.72+.35*v if fw else 1.95+1.15*v); e0=1.05+.75*rs.uniform(0,1); s0=SK(a0,e0,1.02); j_=rs.normal(0,.045,3)
+            if fw: d=v/.40; P=[s0,[sg*(.80+.05*d),.34-.10*d,-.15],[sg*(.74+.10*d),.22-.16*d,-.80],[sg*(.80+.16*d),-.28-.10*d,-1.36],[sg*(.76+.22*d),-.92-.06*d,-2.0],[sg*(.62+.30*d)+j_[0],-1.20-.03*d,-2.45-.95*rs.uniform(0,1)**1.3]]
+            else: P=[s0,SK(a0,2.0,1.12),[.78*np.sin(a0),.45-.35*np.cos(a0),-.95],[.98*np.sin(a0),.62-.42*np.cos(a0),-1.7],[1.0*np.sin(a0)+j_[0],.70-.45*np.cos(a0),-2.6]]
+            P=geo.spline([np.asarray(p,float)+j_*(k>0) for k,p in enumerate(P)],30); t=np.linspace(0,1,30); P[:,0]+=.030*np.sin(t*9+i)*t; P[:,1]+=.022*np.cos(t*8+2*i)*t; G.append(th(P,rs.uniform(.050,.085),4,12))
+        for i in range(20): a=i/20*2*np.pi+rs.uniform(-.1,.1); t=np.linspace(0,1,26); h_=a+t*rs.uniform(2.2,3.2); rr=.225+.02*rs.normal(); G.append(th(np.stack([rr*np.cos(h_)*(1-t*.62),.46+rr*np.sin(h_)*(1-t*.62),1.06+.34*np.sin(t*np.pi*.62)+.012*(i%3)],1),.066))
+        t=np.linspace(0,2*np.pi,40); [G.append(geo.tube(np.stack([.215*np.cos(t),.46+.215*np.sin(t),1.085+.035*k+0*t],1),.030,8)) for k in range(2)]
+        # beard: dense base, then fine strands; jaw and sideburns joined
+        for i in range(26):
+            x=(i-12.5)/12.5; l_=i%2; G.append(th(geo.spline([(x*.48,-.68+.45*abs(x)**1.5-.02*l_,-.64+.44*abs(x)**2),(x*.50,-.82+.4*abs(x)**1.5,-1.0),(x*.42,-.80+.3*abs(x),-1.7+.25*abs(x)),(x*.24,-.76,-2.25+.6*abs(x))],20),.115,5,14))
+        for i in range(110):
+            x=rs.uniform(-1,1); d=rs.uniform(0,.07); z0=-.60+.50*abs(x)**2-.10*rs.uniform(0,1); G.append(th(geo.spline([(x*.47,-.71+.44*abs(x)**1.5,z0),(x*.52,-.87+.40*abs(x)**1.5-d,-1.0),(x*.44+.05*np.sin(i*1.7),-.88+.3*abs(x)-d,-1.70+.3*abs(x)),(x*.22+.09*np.sin(i*2.3),-.80-d*.5,-2.05-.42*rs.uniform(0,1)+.75*abs(x))],22),rs.uniform(.026,.048),2,8))
+        for sg in(-1,1):
+            for i in range(26): u=rs.uniform(0,1); G.append(th(geo.spline([(sg*(.735-.05*u),-.06-.24*u,.06-.10*u),(sg*(.66-.04*u),-.20-.24*u,-.30),(sg*(.55-.03*u),-.36-.22*u,-.72),(sg*(.46-.06*u),-.52-.16*u,-1.22-.3*u)],16),rs.uniform(.040,.060),2,8))
+            for i in range(26): u=rs.uniform(0,1); G.append(th(geo.spline([(sg*(.02+.05*u),-1.00+.01*u,-.375-.05*u),(sg*(.18+.02*u),-.985,-.43-.07*u),(sg*(.36+.04*u),-.83,-.60-.09*u),(sg*(.45+.05*u),-.735,-.86-.14*u)],16),rs.uniform(.022,.036),0,7))
+            for i in range(44):     # brows, hair by hair
+                u=np.clip((i+rs.uniform(-.4,.4))/43,0,1); x=.11+.46*u; z=.325+.115*np.sin(u*2.35)-.05*u+rs.uniform(-.022,.022); y=-.900+.27*u**1.8; L=.085+.05*u; G.append(th(geo.spline([(sg*x,y,z),(sg*(x+L*.55),y-.030+.05*u,z+.030-.035*u),(sg*(x+L),y-.008+.11*u,z+.022-.085*u)],7),rs.uniform(.009,.014),0,6))
+    if style=='old':  # beard + moustache
         L=1.0 if style=='sage' else .55
         for i in range(26):
             x=(i-12.5)/12.5; lay=i%2; P=geo.spline([(x*.50,-.70+.45*abs(x)**1.5-.04*lay,-.62+.42*abs(x)**2),(x*.50,-.86+.4*abs(x)**1.5,-1.0-.1*lay),(x*.40+.05*np.sin(i),-.82+.3*abs(x),-1.0-L*(.95-.35*abs(x))),(x*.22+.08*np.sin(i*2.),-.74,-1.0-L*(1.45-.6*abs(x))*(1+.1*np.sin(i*3)))],22); G.append(clump(P,.125))
@@ -89,6 +109,8 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
     if face: [put('e_'+k,hm(m)) for k,m in eyeballs().items()]
     H,O=hair(hairs,seed); put('hair',hm(H)); 
     if O is not None: put('flower',hm(O))
+    if hairs=='sage':           # sandal paste line and kumkum
+        t=np.linspace(-1,1,30); ex=.76*1.06; yy=lambda x,z:.12-.90*1.06*np.sqrt(np.clip(1-(x/ex)**2-((z-.22)/(.88*1.06))**2,0,1)); x=t*.20; put('sandal',hm(geo.sheet(np.stack([np.stack([x,yy(x,.60+w)-.004*(1-(w/.034)**2),.60+w*(1-.5*np.abs(t)**4)],1) for w in np.linspace(-.034,.034,7)],1)))); put('kum',hm(geo.balls([(0,yy(0,.515),.515)],.036,3,(1,.45,1))))
     # neck bridge + arms
     def lim(side):
         s,e,w=j['sh'+side],j['el'+side],j['wr'+side]; m=e+(w-e)*.3; k=.92-.14*fem
@@ -139,7 +161,7 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
     if outfit in('dhoti','sage'):
         a,b=mesh(lambda p:tors(p,0),LO,HI,h); put('skin',dict(V=a,F=b))
         if shawl:
-            f=lambda p:smax(tors(p,.020)-.008*np.sin(p[...,0]*70+p[...,2]*18+4*noise(p*4)),np.maximum(np.maximum(-(p[...,2]-(pel[2]+.03)),(np.abs(p[...,0]-che[0])-.185)),-(ell(p,nek+np.array([0,-.09,.0]),(.075,.16,.17)))),.012); a,b=mesh(f,LO,HI,h*.9); z=0*a[:,2]; put('cloth1',dict(V=a,F=b,col=np.stack([z]*3,1)))
+            f=lambda p:smax(tors(p,.020)-(.008*np.sin(p[...,0]*70+p[...,2]*18+4*noise(p*4)) if outfit!='sage' else .0085*np.sin(p[...,0]*46+p[...,2]*26+5*noise(p*3.2))+.0038*np.sin(p[...,0]*104-p[...,2]*20+4*noise(p*6))),np.maximum(np.maximum(-(p[...,2]-(pel[2]+.03)),(np.abs(p[...,0]-che[0])-(.185 if outfit!='sage' else .222))),-(ell(p,nek+np.array([0,-.09,.0]),(.075,.16,.17)))),.012); a,b=mesh(f,LO,HI,h*.9); z=0*a[:,2]; put('cloth1',dict(V=a,F=b,col=np.stack([z]*3,1)))
             for s in(-1,1):
                 U,W=np.meshgrid(np.linspace(-1,1,60),np.linspace(0,1,40),indexing='ij'); X=np.stack([che[0]+s*(.095+.01*W)+U*.055+.01*np.sin(W*4),che[1]-.115*st-.02*np.sin(W*3)-.008*np.sin(U*14),che[2]+.12-.62*W*(.75 if s<0 else 1)+0*U],-1); m=geo.sheet(X); z=((W>.90)&(W<.97)).astype(F); m['col']=np.stack([z.ravel()]*3,1); 
                 if not sit: put('cloth1',m)
@@ -150,13 +172,21 @@ def person(J,outfit='shirt',hairs='short',face=None,old=0,fem=0,headR=None,handR
         c=che+np.array([0,.205,-.03]); f=lambda p:smin(box(p,c,(.135,.075,.20),.05),box(p,c+np.array([0,.085,-.06]),(.105,.030,.11),.03),.015)-fold(p,2,30,.003); a,b=mesh(f,c-.32,c+.32,.006); put('bag',dict(V=a,F=b))
         for s in(-1,1): put('bag',geo.tube(geo.spline([c+[s*.09,-.06,.17],che+[s*.12,.0,.195],che+[s*.125,-.13,.10],che+[s*.13,-.10,-.08],c+[s*.11,-.06,-.16]],40),.022,10,.35))
         for z in(.02,-.055): put('zip',geo.tube(geo.spline([c+[-.10,.118,z],c+[0,.128,z+.01],c+[.10,.118,z]],16),.0035,6))
-    H2={k:P.pop(k) for k in list(P) if k.startswith('_')}; r={k:geo.join(x) for k,x in P.items()}; r['_h']=H2; return r
+    H2={k:P.pop(k) for k in list(P) if k.startswith('_')}; r={k:geo.join(x) for k,x in P.items()}; r['_h']=H2
+    if hairs=='sage':           # rudraksha mala laid on chest and shawl
+        VV=np.concatenate([r['cloth1']['V'],r['skin']['V']]); VV=VV[(np.abs(VV[:,0]-che[0])<.2)&(VV[:,1]<che[1])]; Bd=[]
+        for dp,w in((.26,.072),(.34,.084)):
+            t=np.linspace(-1,1,90); X=np.stack([che[0]+w*np.sin(t*np.pi/2)*(1-.10*(1-t**2)),0*t,nek[2]-.035-dp*np.cos(t*np.pi/2)**.75],1)
+            for q in X: m=(np.abs(VV[:,0]-q[0])<.012)&(np.abs(VV[:,2]-q[2])<.012); q[1]=VV[m,1].min()-.006 if m.any() else np.nan
+            X=X[~np.isnan(X[:,1])]; X[:,1]=np.convolve(np.pad(X[:,1],4,'edge'),np.ones(9)/9,'valid'); X=np.vstack([X[0]+[0,.085,.030],X[0]+[0,.030,.028],X,X[-1]+[0,.030,.028],X[-1]+[0,.085,.030]]); Bd.append(geo.beads(X,.0085,1.85,2))
+        r['bead']=geo.join(Bd)
+    return r
 def mats(bl,M,tag,skin='#a8693f',hair='#14100f',c1='#3f6fa8',c1b=None,c2='#2c2f3a',c2b=None,c3='#7a1020',bag='#a03a20',zari='#d9a441',rough=.75):
     import mats as MM; S=bl.mat
     def cloth(n,a,b):
         return MM.silk(n+tag,a,b or a,zari) if n!='c2t' else None
     def plain(n,a,b): return S(n+tag,a,rough,color2=b or a,cscale=6,noise=(.10,14),sheen=.35,bump=[('noise',260,.12,.002)],spec=.25)
-    return dict(skin=S('sk'+tag,skin,.6,noise=(.06,9),sss=.08,sssc=(.6,.25,.12),spec=.4),hair=S('hr'+tag,hair,.42,bump=[('strand',20,.5,.01)],spec=.6,noise=(.2,4)),flower=S('jasm','#fff7e6',.6,sss=.2),
+    return dict(skin=S('sk'+tag,skin,.6,noise=(.06,9),sss=.08,sssc=(.6,.25,.12),spec=.4),hair=S('hr'+tag,hair,.42,bump=[('strand',20,.5,.01)],spec=.6,noise=(.2,4)),flower=S('jasm','#fff7e6',.6,sss=.2),sandal=S('sandalp','#ecc98a',.8),kum=S('kumd','#b00a14',.7),bead=S('rudr','#5a2410',.55,noise=(.4,60),bump=[('voronoi',220,.8,.004)]),
      cloth1=plain('c1',c1,c1b),cloth2=cloth('c2',c2,c2b),cloth3=cloth('c3',c3,None),bag=plain('bg',bag,None),zip=S('zip','#c9a24a',.3,1),shoe=S('shoe','#1c1512',.6),gold=S('gold','#f2c566',.26,1,noise=(.15,9)),
      e_white=S('ewh','#efe4d4',.15,coat=1),e_iris=S('eir','#1c0d06',.1,coat=1),e_glint=S('egl','#ffffff',.1,emit=4,emitc='#ffffff'))
 def put(bl,P,M,mw=None,base=30,skip=(),hide=False):
